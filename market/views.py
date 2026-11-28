@@ -1,5 +1,6 @@
 from urllib.parse import quote
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -66,6 +67,9 @@ def professional_contact(request, pk):
 def register(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
+    if not settings.TINIR_REGISTRATION_OPEN:
+        return render(request, "market/register.html", {"registration_closed": True},
+                      status=403 if request.method == "POST" else 200)
     form = RegisterForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()

@@ -30,6 +30,7 @@ services:
     ports:
       - "127.0.0.1:${TINIR_HTTP_PORT:-8011}:8000"
     environment:
+      TINIR_REGISTRATION_OPEN: ${TINIR_REGISTRATION_OPEN:-1}
       DJANGO_DEBUG: "0"
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Defina DJANGO_SECRET_KEY no .env}
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-tinir.com.br,www.tinir.com.br}

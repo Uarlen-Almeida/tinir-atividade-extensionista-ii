@@ -6,7 +6,9 @@
 
 O aaPanel mantém o certificado, a renovação e as portas 80/443. Docker executa Django/Gunicorn e PostgreSQL em rede e volume próprios. A porta do PostgreSQL não é publicada. O código fica em `/opt/tinir/app`, fora de `/www/wwwroot/tinir.com.br`.
 
-O print enviado mostra Apache 2.4 e o site configurado para PHP 8.2. Tinir usa Python: o domínio será encaminhado ao contêiner por proxy reverso. O PHP dos demais sites não precisa ser alterado.
+A instalação de 28 de novembro de 2026 usa o commit `de7e6aa45112695023692415253b7d60f7062854`, identificado também na etiqueta da imagem `tinir_extensionista-app`. O projeto Compose é `tinir_extensionista`, a rede é `tinir_extensionista_tinir` e o volume é `tinir_extensionista_postgres_data`. O Apache 2.4.62 do aaPanel encaminha HTTPS ao Gunicorn em `127.0.0.1:8011`. O domínio principal e o www usam o certificado mantido pelo painel.
+
+O responsável deve definir o canal de suporte e o prazo de guarda, revisar a página de privacidade e criar sua conta administrativa em terminal privado. A instalação usa `TINIR_REGISTRATION_OPEN=0`. Após aprovar e publicar a política, altere apenas essa variável para `1` em `.env` e execute `docker compose up -d --no-deps --wait app`.
 
 ## Antes de executar
 
@@ -14,14 +16,13 @@ Inventariar contêineres, portas, disco/memória, versão Docker/Compose, virtua
 
 ## 1. Código e segredos
 
-Em uma sessão autorizada na VPS:
+Para uma instalação nova, com o destino previamente inspecionado, use uma sessão de root. O comando de cópia preserva qualquer arquivo de ambiente existente.
 
 ```bash
 sudo mkdir -p /opt/tinir
 sudo git clone https://github.com/Uarlen-Almeida/tinir-atividade-extensionista-ii.git /opt/tinir/app
 cd /opt/tinir/app
-sudo cp deploy/tinir.env.example .env
-sudo chmod 600 .env
+test -e .env || (umask 077 && cp deploy/tinir.env.example .env)
 ```
 
 Preencher `DJANGO_SECRET_KEY` e `POSTGRES_PASSWORD` com valores diferentes, longos e aleatórios. Gere-os diretamente na VPS, gravando no `.env` sem imprimir nem enviar ao chat. O `.env` é ignorado pelo Git e pelo build. Preserve-o nas atualizações; trocar `POSTGRES_PASSWORD` no arquivo não altera a senha de um banco já inicializado.
@@ -33,12 +34,15 @@ Docker Compose carrega o `.env` automaticamente. Esta conveniência se aplica ao
 ```bash
 sudo docker compose config --quiet
 sudo docker compose build app
-sudo docker compose up -d db
+sudo docker compose up -d --wait db
+# Em volume novo, confirmar que o schema está vazio e revisar o plano.
+sudo docker compose run --rm --no-deps app python manage.py migrate --plan
 sudo docker compose run --rm app python manage.py migrate --noinput
 sudo docker compose run --rm app python manage.py seed_catalog
 sudo docker compose run --rm app python manage.py check --deploy
-sudo docker compose run --rm app python manage.py createsuperuser
-sudo docker compose up -d app
+sudo ./deploy/verificar-banco.sh
+sudo docker compose up -d --wait app
+sudo docker compose exec app python manage.py createsuperuser
 sudo docker compose ps
 ```
 
@@ -72,20 +76,86 @@ Se o painel já tiver proxy reverso para esse domínio, ajustar a regra existent
 
 Validar `www.tinir.com.br` somente se DNS e certificado realmente o cobrirem. Não alegar publicação ou sucesso com base apenas na existência do arquivo Compose.
 
-## 5. Backup e atualização
+## 5. Operação da instalação
 
-Crie backup fora da raiz pública com permissões restritas:
+Execute os blocos em um shell de root, em `/opt/tinir/app`. Dados privados e registros de operação ficam fora da raiz pública. Os logs de acesso do Tinir omitem URL, cookies e endereço do cliente. O Apache usa o arquivo `/www/server/panel/vhost/apache/tinir.com.br.conf`. A extensão `extension/tinir.com.br/site_total.conf` do mesmo diretório tinha captura de cookies e URLs. O domínio passou a usar o log operacional do virtual host. Ao editar o site pelo painel, confira se esses dois arquivos preservam a configuração esperada.
 
 ```bash
-sudo install -d -m 700 /opt/tinir/backups
-sudo docker compose exec -T db pg_dump -U tinir -d tinir -Fc > /opt/tinir/backups/tinir-AAAA-MM-DD.dump
+cd /opt/tinir/app
+docker compose ps
+docker compose logs --tail=40 app
+curl -fsSI -H 'Host: tinir.com.br' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8011/
 ```
 
-O redirecionamento acima é feito pelo shell atual: use sessão com permissão para escrever nesse diretório. Escolha um nome novo para cada backup. Valide o arquivo com `pg_restore --list` e ensaie a restauração em banco temporário isolado. Não publique o dump.
+### Backup do PostgreSQL e ensaio de restauração
 
-Antes de atualizar: registrar commit/imagem atuais, fazer backup, revisar migrações e obter o código aprovado. Recriar somente `app` após construir a imagem e executar migrações controladas. Nunca executar `docker compose down -v`, `docker system prune`, limpar volumes globais ou reiniciar contêineres de outros projetos.
+```bash
+dump=$(./deploy/backup.sh) && ./deploy/verificar-banco.sh "$dump"
+```
 
-Rollback: restaurar a configuração anterior do virtual host se necessário; recriar `app` com a imagem anterior somente se compatível com o esquema. Uma migração incompatível exige plano de restauração a partir do backup, sem sobrescrever dados novos silenciosamente.
+O dump em formato custom fica em um novo subdiretório privado de `/opt/tinir/backups`. O ensaio usa a mesma imagem PostgreSQL do banco em execução, armazenamento temporário em memória e rede isolada. Ele restaura em transação única e consulta as contagens de migrações, catálogo e usuários. Compare-as com as esperadas para o snapshot. Execute o backup antes de uma atualização ou de uma migração. Para recuperação após perda da VPS, o responsável também precisa guardar cópias privadas do dump e dos segredos fora deste host.
+
+### Atualização
+
+Defina `ALVO` no shell com o SHA completo da versão aprovada. Leia o diff, incluindo as migrações, o Compose e eventuais mudanças de esquema. Programe uma janela se as operações exigirem bloqueios ou forem incompatíveis com a aplicação em execução. Execute em etapas, interrompendo ao primeiro erro.
+
+```bash
+set -e
+cd /opt/tinir/app
+test -z "$(git status --porcelain)"
+anterior=$(git rev-parse HEAD)
+docker tag "$(docker inspect -f '{{.Image}}' "$(docker compose ps -q app)")" "tinir_extensionista-app:$anterior"
+dump=$(./deploy/backup.sh)
+./deploy/verificar-banco.sh "$dump"
+git fetch origin
+git diff --stat "$anterior" "$ALVO"
+git diff "$anterior" "$ALVO" -- market/migrations compose.yaml
+```
+
+Com `ALVO` definido no shell como o SHA completo e o diff revisado, prepare a imagem e inspecione o plano para o banco existente.
+
+```bash
+git switch --detach "$ALVO"
+docker compose config --quiet
+docker compose build app
+./deploy/verificar-banco.sh
+docker compose run --rm --no-deps app python manage.py check --deploy
+docker compose run --rm --no-deps app python manage.py migrate --plan
+```
+
+Para uma versão compatível, prossiga após a revisão do plano e a validação do backup.
+
+```bash
+docker compose run --rm --no-deps app python manage.py migrate --noinput
+docker compose run --rm --no-deps app python manage.py seed_catalog
+docker compose up -d --no-deps --no-build --wait app
+docker tag "$(docker inspect -f '{{.Image}}' "$(docker compose ps -q app)")" "tinir_extensionista-app:$ALVO"
+curl -fsSI https://tinir.com.br/
+```
+
+Registre `anterior`, `ALVO` e o caminho do dump no histórico privado. Preserve o `.env` e o volume em todas as etapas.
+
+### Rollback
+
+Para retornar à imagem anterior após uma atualização, confira se o esquema atual é compatível com aquela versão e indique o SHA salvo em `anterior`.
+
+```bash
+git switch --detach "$anterior"
+docker tag "tinir_extensionista-app:$anterior" tinir_extensionista-app:latest
+docker compose up -d --no-deps --no-build --force-recreate --wait app
+curl -fsSI https://tinir.com.br/
+```
+
+Uma migração incompatível requer interromper escritas, preservar um novo dump e restaurar a cópia anterior isoladamente. Reconcilie os dados posteriores com o responsável antes de trocar a aplicação para o banco recuperado.
+
+Para desfazer a primeira publicação, o comando abaixo restaura os dois arquivos Apache do Tinir e a página anterior. O utilitário verifica se alguém alterou os arquivos após o deploy, testa a sintaxe e faz recarga graciosa. O volume do PostgreSQL permanece disponível.
+
+```bash
+cat /opt/tinir/operacao/backup-apache-inicial
+python3 /opt/tinir/operacao/apache.py restaurar
+```
+
+O binário utilizado pelo painel é `/www/server/apache/bin/httpd`, por meio de `/www/server/apache/bin/apachectl`. A raiz `/www/wwwroot/tinir.com.br` continua servindo o desafio ACME em HTTP e HTTPS.
 
 ## Referências técnicas
 
