@@ -5,6 +5,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView, PasswordResetConfirmView, PasswordResetCompleteView
 from django.core.exceptions import PermissionDenied
+from messaging.services import enabled, is_blocked
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -21,14 +22,14 @@ def record(request, action, resource_id=None):
 
 def home(request):
     profiles = ProfessionalProfile.objects.filter(
-        status=ProfessionalProfile.Status.APPROVED, publish_phone=True, user__is_active=True,
+        status=ProfessionalProfile.Status.APPROVED, publish_profile=True, user__is_active=True,
     ).prefetch_related("services", "neighborhoods").order_by("-approved_at")[:3]
     return render(request, "market/home.html", {"profiles": profiles})
 
 
 def profile_list(request):
     profiles = ProfessionalProfile.objects.filter(
-        status=ProfessionalProfile.Status.APPROVED, publish_phone=True, user__is_active=True,
+        status=ProfessionalProfile.Status.APPROVED, publish_profile=True, user__is_active=True,
     ).select_related("user").prefetch_related("services", "neighborhoods")
     service_id = request.GET.get("service", "")
     neighborhood_id = request.GET.get("neighborhood", "")
@@ -48,7 +49,7 @@ def profile_list(request):
 def profile_detail(request, pk):
     profile = get_object_or_404(
         ProfessionalProfile.objects.select_related("user").prefetch_related("services", "neighborhoods"),
-        pk=pk, status=ProfessionalProfile.Status.APPROVED, publish_phone=True, user__is_active=True,
+        pk=pk, status=ProfessionalProfile.Status.APPROVED, publish_profile=True, user__is_active=True,
     )
     record(request, "perfil_visualizado", profile.pk)
     return render(request, "market/profile_detail.html", {"profile": profile})
@@ -57,8 +58,10 @@ def profile_detail(request, pk):
 def professional_contact(request, pk):
     profile = get_object_or_404(
         ProfessionalProfile.objects.select_related("user"), pk=pk,
-        status=ProfessionalProfile.Status.APPROVED, publish_phone=True, user__is_active=True,
+        status=ProfessionalProfile.Status.APPROVED, publish_profile=True, publish_phone=True, user__is_active=True,
     )
+    if request.user.is_authenticated and is_blocked(request.user.pk, profile.user_id):
+        raise PermissionDenied
     record(request, "contato_whatsapp_clicado", profile.pk)
     text = quote(f"Olá, {profile.display_name}! Encontrei seu perfil no Tinir e gostaria de conversar sobre um serviço.")
     return redirect(f"https://wa.me/{profile.user.phone.lstrip('+')}?text={text}")
@@ -105,7 +108,7 @@ def dashboard(request):
         opportunities = Opportunity.objects.none()
         if profile and profile.public:
             opportunities = Opportunity.objects.filter(
-                status=Opportunity.Status.APPROVED, allow_contact=True, client__is_active=True,
+                status=Opportunity.Status.APPROVED, client__is_active=True,
             ).select_related("service", "neighborhood")[:20]
         from .services.agenda import valid_pending
         pending_count = valid_pending().filter(professional=profile).count() if profile else 0
@@ -139,6 +142,8 @@ def profile_edit(request):
 def opportunity_create(request):
     if request.user.role != User.Role.CLIENT:
         raise PermissionDenied
+    if enabled() and not request.user.pilot_ready:
+        return redirect("pilot_verification")
     form = OpportunityForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         item = form.save(commit=False)
@@ -186,13 +191,15 @@ def opportunity_close(request, pk):
 def opportunity_contact(request, pk):
     if request.user.role != User.Role.PROFESSIONAL:
         raise PermissionDenied
-    profile = ProfessionalProfile.objects.filter(user=request.user, status=ProfessionalProfile.Status.APPROVED, publish_phone=True).first()
+    profile = ProfessionalProfile.objects.filter(user=request.user, status=ProfessionalProfile.Status.APPROVED, publish_profile=True).first()
     if not profile:
         raise PermissionDenied
     item = get_object_or_404(
         Opportunity.objects.select_related("client", "service"), pk=pk,
         status=Opportunity.Status.APPROVED, allow_contact=True, client__is_active=True,
     )
+    if is_blocked(request.user.pk, item.client_id):
+        raise PermissionDenied
     record(request, "oportunidade_visualizada", item.pk)
     record(request, "contato_oportunidade_clicado", item.pk)
     text = quote(f"Olá! Sou {profile.display_name}, diarista cadastrada no Tinir. Vi sua oportunidade de {item.service.name} e gostaria de conversar.")

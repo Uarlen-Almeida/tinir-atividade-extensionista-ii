@@ -62,11 +62,12 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = ProfessionalProfile
-        fields = ["display_name", "description", "services", "neighborhoods", "availability", "publish_phone"]
+        fields = ["display_name", "description", "services", "neighborhoods", "availability", "publish_profile", "publish_phone"]
         labels = {
             "display_name": "Nome para exibir",
             "description": "Conte sobre seu trabalho",
             "availability": "Dias e turnos em que costuma atender",
+            "publish_profile": "Quero que meu perfil apareça na busca após aprovação",
             "publish_phone": "Autorizo que meu WhatsApp seja acessível pelo botão de contato",
         }
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
@@ -75,7 +76,7 @@ class ProfileForm(forms.ModelForm):
 class OpportunityForm(forms.ModelForm):
     service = forms.ModelChoiceField(queryset=Service.objects.filter(active=True), label="Serviço")
     neighborhood = forms.ModelChoiceField(queryset=Neighborhood.objects.filter(active=True), label="Bairro do serviço")
-    allow_contact = forms.BooleanField(label="Autorizo que diaristas cadastradas entrem em contato pelo WhatsApp")
+    allow_contact = forms.BooleanField(label="Também autorizo contato pelo WhatsApp (opcional)", required=False)
 
     class Meta:
         model = Opportunity

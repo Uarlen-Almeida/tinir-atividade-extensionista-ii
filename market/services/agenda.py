@@ -10,6 +10,8 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from messaging.services import booking_event, enabled, require_ready, is_blocked
+
 from market.models import AvailabilitySlot as Slot, Booking, ProfessionalProfile, UsageEvent, User
 
 
@@ -22,7 +24,7 @@ def valid_date(day, online=False):
     if day < today or day > today + timedelta(days=30):
         raise ValidationError("Escolha uma data entre hoje e os próximos 30 dias.")
     if online and day == today:
-        raise ValidationError("Para um serviço hoje, converse pelo WhatsApp.")
+        raise ValidationError("Para um serviço hoje, converse diretamente com o profissional.")
 
 
 def period_values(period):
@@ -51,17 +53,21 @@ def valid_pending():
 def ensure_free(profile, day, periods):
     slots = list(Slot.objects.filter(professional=profile, date=day, period__in=periods))
     if len(slots) != len(periods) or any(s.state != Slot.State.AVAILABLE or s.booking_id for s in slots):
-        raise ValidationError("Esse período não está mais disponível. Escolha outra opção ou converse pelo WhatsApp.")
+        raise ValidationError("Esse período não está mais disponível. Escolha outra opção ou converse diretamente com o profissional.")
     return slots
 
 
 def close_conflicts(booking):
     periods = [*booking.periods, Booking.Period.BOTH]
-    Booking.objects.filter(
+    conflicts = Booking.objects.filter(
         professional=booking.professional, date=booking.date,
         period__in=periods, status=Booking.Status.PENDING,
         expires_at__gt=timezone.now(),
-    ).exclude(pk=booking.pk).update(status=Booking.Status.UNAVAILABLE, updated_at=timezone.now())
+    ).exclude(pk=booking.pk)
+    for displaced in conflicts.select_related("professional__user", "client"):
+        displaced.status = Booking.Status.UNAVAILABLE
+        displaced.save(update_fields=["status", "updated_at"])
+        booking_event(displaced, booking.professional.user)
 
 
 @transaction.atomic
@@ -77,8 +83,10 @@ def set_availability(actor, profile_id, day, period, state):
     for item in periods:
         Slot.objects.update_or_create(professional=profile, date=day, period=item, defaults={"state": state})
     if state == Slot.State.BLOCKED:
-        valid_pending().filter(professional=profile, date=day, period__in=[*periods, "both"]).update(
-            status=Booking.Status.UNAVAILABLE, updated_at=timezone.now())
+        for displaced in valid_pending().filter(professional=profile, date=day, period__in=[*periods, "both"]).select_related("client", "professional__user"):
+            displaced.status = Booking.Status.UNAVAILABLE
+            displaced.save(update_fields=["status", "updated_at"])
+            booking_event(displaced, actor)
     profile.agenda_reviewed_at = timezone.now()
     profile.save(update_fields=["agenda_reviewed_at"])
     event(actor, "agenda_disponibilidade", profile.pk)
@@ -91,7 +99,7 @@ def update_settings(actor, profile_id, publish=None):
     fields = ["agenda_reviewed_at"]
     if publish is not None:
         if publish and not profile.public:
-            raise ValidationError("Para publicar a agenda, seu perfil precisa estar aprovado e com contato autorizado.")
+            raise ValidationError("Para publicar a agenda, seu perfil precisa estar aprovado e com publicação autorizada.")
         profile.agenda_public = publish
         fields.append("agenda_public")
     profile.agenda_reviewed_at = timezone.now()
@@ -134,7 +142,7 @@ def existing_request(key, actor, profile, day, period, manual):
 
 @transaction.atomic
 def request_booking(actor, profile_id, day, period, service, neighborhood, consent, key):
-    actor = User.objects.select_for_update().get(pk=actor.pk)
+    actor = User.objects.select_for_update(no_key=True).get(pk=actor.pk)
     if actor.role != User.Role.CLIENT or not actor.is_active:
         raise PermissionDenied
     profile = lock_profile(profile_id)
@@ -145,8 +153,11 @@ def request_booking(actor, profile_id, day, period, service, neighborhood, conse
     prior = existing_request(key, actor, profile, day, period, False)
     if prior:
         return prior
-    if not consent:
-        raise ValidationError("Autorize o compartilhamento do seu contato com este profissional.")
+    if enabled():
+        require_ready(actor)
+        require_ready(profile.user)
+    if is_blocked(actor.pk, profile.user_id):
+        raise ValidationError("Não é possível enviar novos pedidos a este contato.")
     if not profile.services.filter(pk=service.pk, active=True).exists() or not profile.neighborhoods.filter(pk=neighborhood.pk, active=True).exists():
         raise ValidationError("Escolha um serviço e bairro atendidos por este profissional.")
     ensure_free(profile, day, periods)
@@ -158,9 +169,10 @@ def request_booking(actor, profile_id, day, period, service, neighborhood, conse
         raise ValidationError("Você já tem um pedido ou reserva nesse período. Consulte Meus agendamentos.")
     item = Booking.objects.create(
         professional=profile, client=actor, date=day, period=period, service=service,
-        neighborhood=neighborhood, contact_consent_at=timezone.now(),
+        neighborhood=neighborhood, contact_consent_at=timezone.now() if consent else None,
         expires_at=timezone.now() + timedelta(hours=24), request_key=key,
     )
+    booking_event(item, actor)
     event(actor, "agenda_pedido_enviado", item.pk)
     return item
 
@@ -224,5 +236,6 @@ def change_booking(actor, booking_id, action, release=False):
             item.status = Booking.Status.CONFIRMED
             close_conflicts(item)
     item.save(update_fields=["status", "updated_at"])
+    booking_event(item, actor)
     event(actor, "agenda_" + action, item.pk)
     return item

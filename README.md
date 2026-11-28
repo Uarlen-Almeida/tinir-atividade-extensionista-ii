@@ -2,7 +2,7 @@
 
 **Deixe tudo tinindo de bom!!!**
 
-Sistema para aproximar diaristas e clientes em Ariquemes–RO, com busca por bairro e serviço, contato direto pelo WhatsApp e moderação de perfis e pedidos.
+Sistema para aproximar diaristas e clientes em Ariquemes–RO, com busca por bairro e serviço, agenda, chat privado opcional, contato pelo WhatsApp e moderação de perfis e pedidos.
 
 **Autor:** Uarlen Almeida Lopes · Análise e Desenvolvimento de Sistemas · Atividade Extensionista II.
 
@@ -19,6 +19,9 @@ O código foi desenvolvido com apoio de IA. Este repositório reúne a aplicaç�
 - [Prompt para o Codex atualizar a VPS com a agenda](docs/PROMPT_CODEX_ATUALIZAR_AGENDA.md)
 - [Verificação técnica da agenda](docs/VERIFICACAO_AGENDA.md)
 - [Plano original da agenda](docs/PLANO_AGENDA.md)
+- [Chat privado: uso, validação e operação](docs/CHAT.md)
+- [Prompt para atualizar o chat na VPS](docs/PROMPT_CODEX_ATUALIZAR_CHAT.md)
+- [Verificação técnica do chat](docs/VERIFICACAO_CHAT.md)
 
 Acesso público de leitura: é possível consultar os arquivos e baixar o projeto sem convite. Alterações no repositório continuam sob controle do proprietário. Não há credenciais administrativas públicas.
 
@@ -38,6 +41,12 @@ A versão demonstrada anteriormente no ChatGPT executa Python no navegador e arm
 ## Agenda online
 
 Disponibilidade opcional por manhã/tarde, pedidos confirmados pelo profissional, dia inteiro, serviços combinados pelo WhatsApp, cancelamentos e cópia de disponibilidade semanal. A agenda começa privada e não preenchida. A consulta é pública quando habilitada; solicitações exigem conta. Veja [como usar](docs/AGENDA.md). A atualização no servidor usa uma migração aditiva e deve seguir o prompt específico.
+
+## Chat privado
+
+Conversas de texto entre participantes confirmados pela organização, convites com aceite, histórico da agenda, telefone opcional, bloqueio e denúncia. Responsivo, com mensagens próprias à direita e recebidas à esquerda. Não exige serviços adicionais.
+
+Por padrão, `TINIR_CHAT_ENABLED=0`. Para avaliação local, configure `TINIR_CHAT_ENABLED=1` no ambiente, reinicie a aplicação e valide manualmente as duas contas fictícias no admin. Em produção, siga o prompt específico, que inclui retenção diária e verificação do responsável. Não publique credenciais de teste. Veja [CHAT.md](docs/CHAT.md).
 
 ## Executar localmente
 
@@ -81,6 +90,8 @@ Os testes verificam aprovação de perfis, permissões de contato, edição de o
 | --- | --- |
 | `config/` | Configurações, URLs e interface WSGI/ASGI |
 | `market/` | Modelos, formulários, telas, administração e testes |
+| `messaging/` | Chat, validação, moderação, retenção e testes |
+| `templates/messaging/` e `static/messaging/` | Interface responsiva das conversas |
 | `market/migrations/` | Estrutura versionada do banco |
 | `templates/market/` | Páginas do sistema |
 | `static/market/` | CSS, marca, favicon e banner |

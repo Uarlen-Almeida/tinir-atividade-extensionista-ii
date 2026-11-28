@@ -11,8 +11,9 @@
   <link rel="apple-touch-icon" href="{% static 'market/brand/apple-touch-icon.png' %}">
   <link rel="stylesheet" href="{% static 'market/site.css' %}">
   <link rel="stylesheet" href="{% static 'market/agenda.css' %}">
+{% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
   <header class="site-header">
     <div class="shell header-inner">
@@ -23,6 +24,7 @@
         <a href="{% url 'profiles' %}">Encontrar diarista</a>
         <a href="{% url 'help' %}">Como funciona</a>
         {% if user.is_authenticated %}
+          {% if chat_enabled %}<a href="{% url 'chat_inbox' %}">Conversas{% if chat_unread %} <span class="nav-count">{{ chat_unread }}</span>{% endif %}</a>{% endif %}
           <a href="{% url 'dashboard' %}">Minha área</a>
           <form class="inline-form" action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="nav-logout" type="submit">Sair</button></form>
         {% else %}
@@ -41,6 +43,7 @@
     </div>
     <p class="shell footer-note">Projeto piloto gratuito · O Tinir aproxima pessoas; combinações e pagamentos são feitos diretamente entre elas.</p>
   </footer>
+{% block extra_scripts %}{% endblock %}
 </body>
 </html>
 

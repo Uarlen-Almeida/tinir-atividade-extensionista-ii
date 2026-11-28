@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "market",
+    "messaging",
 ]
 
 MIDDLEWARE = [
@@ -47,6 +48,7 @@ TEMPLATES = [{
             "django.template.context_processors.request",
             "django.contrib.auth.context_processors.auth",
             "django.contrib.messages.context_processors.messages",
+            "messaging.context_processors.messaging",
         ],
     },
 }]
@@ -103,4 +105,10 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 # Preserve same-origin form metadata required by CSRF; omit it for other sites.
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
+
+# Enable only after the operator has validated participants and configured retention.
+TINIR_CHAT_ENABLED = os.getenv("TINIR_CHAT_ENABLED", "0") == "1"
+TINIR_CHAT_RETENTION_DAYS = int(os.getenv("TINIR_CHAT_RETENTION_DAYS", "90"))
+if not 1 <= TINIR_CHAT_RETENTION_DAYS <= 365:
+    raise ImproperlyConfigured("TINIR_CHAT_RETENTION_DAYS deve estar entre 1 e 365")
 

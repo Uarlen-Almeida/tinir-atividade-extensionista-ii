@@ -30,7 +30,7 @@ class ManualBookingForm(DayPeriodForm):
 
 class RequestBookingForm(DayPeriodForm):
     key = forms.UUIDField(widget=forms.HiddenInput, initial=uuid.uuid4)
-    consent = forms.BooleanField(label="Autorizo compartilhar meu nome e telefone com este profissional para combinar o serviço.")
+    consent = forms.BooleanField(label="Também quero compartilhar meu telefone com este profissional (opcional).", required=False)
 
     def __init__(self, *args, profile, **kwargs):
         super().__init__(*args, **kwargs)

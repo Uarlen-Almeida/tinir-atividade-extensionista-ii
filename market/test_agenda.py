@@ -71,11 +71,11 @@ class AgendaTests(Fixtures, TestCase):
         with self.assertRaises(ValidationError):
             self.request("both", key=key)
 
-    def test_overlap_and_consent_are_required(self):
+    def test_overlap_rejected_and_phone_sharing_optional(self):
         self.request()
         with self.assertRaises(ValidationError): self.request("both")
-        with self.assertRaises(ValidationError):
-            agenda.request_booking(self.other, self.profile.pk, self.day, "afternoon", self.service, self.area, False, uuid.uuid4())
+        private = agenda.request_booking(self.other, self.profile.pk, self.day, "afternoon", self.service, self.area, False, uuid.uuid4())
+        self.assertIsNone(private.contact_consent_at)
 
     def test_five_pending_limit_and_expiry(self):
         for i in range(5):

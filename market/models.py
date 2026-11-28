@@ -49,6 +49,28 @@ class User(AbstractUser):
     role = models.CharField("papel", max_length=20, choices=Role.choices, default=Role.CLIENT)
     city = models.CharField("cidade", max_length=80, default="Ariquemes")
     accepted_privacy_at = models.DateTimeField("aceite de privacidade", null=True, blank=True)
+    contact_verified_at = models.DateTimeField("contato confirmado em", null=True, blank=True)
+    pilot_verified_at = models.DateTimeField("participação validada em", null=True, blank=True)
+    pilot_verified_by = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="validated_participants")
+    verification_method = models.CharField("método de confirmação", max_length=30, blank=True)
+
+    class Meta:
+        permissions = [("validate_participant", "Pode validar participantes do piloto")]
+
+    @property
+    def pilot_ready(self):
+        return bool(self.is_active and self.contact_verified_at and self.pilot_verified_at)
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            old = type(self).objects.filter(pk=self.pk).values("phone", "full_name", "role").first()
+            watched = set(old or {}) & set(kwargs.get("update_fields") or (old or {}))
+            if old and any(old[key] != getattr(self, key) for key in watched):
+                self.contact_verified_at = self.pilot_verified_at = self.pilot_verified_by = None
+                self.verification_method = ""
+                if kwargs.get("update_fields") is not None:
+                    kwargs["update_fields"] = set(kwargs["update_fields"]) | {"contact_verified_at", "pilot_verified_at", "pilot_verified_by", "verification_method"}
+        super().save(*args, **kwargs)
 
     USERNAME_FIELD = "phone"
     REQUIRED_FIELDS = ["full_name"]
@@ -108,6 +130,7 @@ class ProfessionalProfile(models.Model):
     agenda_public = models.BooleanField("publicar minha agenda", default=False)
     agenda_reviewed_at = models.DateTimeField(null=True, blank=True)
     publish_phone = models.BooleanField("autoriza contato pelo WhatsApp", default=False)
+    publish_profile = models.BooleanField("publicar meu perfil após aprovação", default=True)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     approved_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -122,7 +145,7 @@ class ProfessionalProfile(models.Model):
 
     @property
     def public(self):
-        return self.status == self.Status.APPROVED and self.publish_phone and self.user.is_active
+        return self.status == self.Status.APPROVED and self.publish_profile and self.user.is_active
 
 
 class Opportunity(models.Model):

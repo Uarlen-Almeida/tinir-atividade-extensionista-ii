@@ -33,6 +33,12 @@
 
 Esses cenários usam dados fictícios em ambiente de avaliação. Não envie mensagens aos telefones de teste.
 
+## Roteiro do chat privado
+
+Habilite `TINIR_CHAT_ENABLED=1` somente no ambiente de avaliação preparado e confirme manualmente as duas contas fictícias pelo admin. A aprovação do perfil permanece separada. Siga o roteiro de [CHAT.md](CHAT.md): convite, aceite, mensagens dos dois lados, número oculto, compartilhamento opcional, bloqueio, denúncia e acontecimentos da agenda. O teste automatizado completo usa PostgreSQL; veja [VERIFICACAO_CHAT.md](VERIFICACAO_CHAT.md).
+
+Não há credenciais públicas. Use dados fictícios no teste local; na VPS, use apenas contas autorizadas e números controlados pelo responsável. Prints de conversas reais não devem ser publicados como demonstração.
+
 ## Materiais de apresentação
 
 Os arquivos HTML podem ser lidos pelo código no GitHub. Para visualizar os slides localmente, na raiz do repositório execute `python -m http.server 8080` e abra `http://127.0.0.1:8080/docs/apresentacao/`. Isso serve apenas os documentos; execute o Django em uma segunda janela para testar os fluxos. Não exponha esse servidor de arquivos à internet.

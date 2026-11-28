@@ -3,7 +3,10 @@ from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
-from django.urls import reverse
+from django.urls import reverse, path
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.html import format_html
 from django.utils import timezone
 
 from .models import (
@@ -16,16 +19,54 @@ from .models import (
 @admin.register(User)
 class TinirUserAdmin(UserAdmin):
     ordering = ("phone",)
-    list_display = ("phone", "full_name", "role", "is_active", "is_staff")
+    list_display = ("phone", "full_name", "role", "is_active", "is_staff", "pilot_verified_at", "participant_tools")
     search_fields = ("phone", "full_name")
+    readonly_fields = ("contact_verified_at", "pilot_verified_at", "pilot_verified_by", "verification_method", "participant_tools")
     fieldsets = (
         (None, {"fields": ("phone", "password")}),
         ("Identificação", {"fields": ("full_name", "role", "city", "email", "accepted_privacy_at")}),
+        ("Piloto", {"fields": ("contact_verified_at", "pilot_verified_at", "pilot_verified_by", "verification_method", "participant_tools")}),
         ("Permissões", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
         ("Datas", {"fields": ("last_login", "date_joined")}),
     )
     add_fieldsets = ((None, {"classes": ("wide",), "fields": ("phone", "full_name", "role", "password1", "password2")}),)
     actions = ["issue_reset_link"]
+
+    def get_urls(self):
+        return [path("<int:user_id>/validar/", self.admin_site.admin_view(self.validate_view), name="market_user_validate"),
+                path("<int:user_id>/revogar/", self.admin_site.admin_view(self.revoke_view), name="market_user_revoke")] + super().get_urls()
+
+    @admin.display(description="Validação do piloto")
+    def participant_tools(self, obj):
+        if not obj or not obj.pk:
+            return "Salve a conta primeiro."
+        return format_html('<a href="{}">Validar participante</a> · <a href="{}">Revogar validação</a>',
+                           reverse("admin:market_user_validate", args=[obj.pk]), reverse("admin:market_user_revoke", args=[obj.pk]))
+
+    def validate_view(self, request, user_id):
+        return self.verification_view(request, user_id, False)
+
+    def revoke_view(self, request, user_id):
+        return self.verification_view(request, user_id, True)
+
+    def verification_view(self, request, user_id, revoke):
+        from messaging.forms import VerificationForm, RevokeForm
+        from messaging.services import verify_participant
+        if not request.user.has_perm("market.validate_participant"):
+            raise PermissionDenied
+        participant = get_object_or_404(User, pk=user_id)
+        form = (RevokeForm if revoke else VerificationForm)(request.POST or None)
+        if request.method == "POST" and form.is_valid():
+            try:
+                verify_participant(request.user, user_id, form.cleaned_data.get("method", ""), form.cleaned_data["reason"], revoke=revoke)
+            except ValidationError as error:
+                form.add_error(None, error)
+            else:
+                self.message_user(request, "Validação atualizada. A ação foi registrada na auditoria.")
+                return redirect("admin:market_user_changelist")
+        return render(request, "admin/messaging/verify.html", {**self.admin_site.each_context(request), "form": form,
+                      "participant": participant, "title": "Revogar validação" if revoke else "Validar participante",
+                      "submit": "Revogar validação" if revoke else "Registrar validação"})
 
     @admin.action(description="Gerar link temporário para redefinir senha (após confirmar identidade)")
     def issue_reset_link(self, request, queryset):
@@ -42,8 +83,8 @@ class TinirUserAdmin(UserAdmin):
 @admin.register(ProfessionalProfile)
 class ProfileAdmin(admin.ModelAdmin):
     readonly_fields = ("agenda_public", "agenda_reviewed_at")
-    list_display = ("display_name", "user", "status", "publish_phone", "updated_at")
-    list_filter = ("status", "publish_phone")
+    list_display = ("display_name", "user", "status", "publish_profile", "publish_phone", "updated_at")
+    list_filter = ("status", "publish_profile", "publish_phone")
     search_fields = ("display_name", "user__full_name", "user__phone")
     filter_horizontal = ("services", "neighborhoods")
     actions = ["approve", "hide"]
