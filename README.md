@@ -15,6 +15,7 @@ O código foi desenvolvido com apoio de IA. Este repositório reúne a aplicaç�
 - [Instalação com Docker e aaPanel/Apache](docs/DEPLOY_AAPANEL.md)
 - [Prompt pronto para o Codex realizar o deploy](docs/PROMPT_CODEX_DEPLOY.md)
 - [Detalhes funcionais e operação do piloto](docs/OPERACAO.md)
+- [Plano da agenda online — evolução proposta](docs/PLANO_AGENDA.md)
 
 Acesso público de leitura: é possível consultar os arquivos e baixar o projeto sem convite. Alterações no repositório continuam sob controle do proprietário. Não há credenciais administrativas públicas.
 
