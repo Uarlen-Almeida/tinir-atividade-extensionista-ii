@@ -69,6 +69,7 @@ else:
     raise ImproperlyConfigured("Configure PGHOST e demais credenciais do PostgreSQL em produção")
 
 AUTH_USER_MODEL = "market.User"
+TINIR_REGISTRATION_OPEN = os.getenv("TINIR_REGISTRATION_OPEN", "1") == "1"
 PASSWORD_RESET_TIMEOUT = 3600
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

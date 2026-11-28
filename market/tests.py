@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import Neighborhood, Opportunity, ProfessionalProfile, Service, UsageEvent
@@ -80,6 +80,16 @@ class MarketplaceFlowsTests(TestCase):
         self.assertEqual(user.full_name, "Participante de Teste")
         self.assertIsNotNone(user.accepted_privacy_at)
         self.assertTrue(UsageEvent.objects.filter(user=user, action="login", occurred_at__isnull=False).exists())
+
+    @override_settings(TINIR_REGISTRATION_OPEN=False)
+    def test_closed_registration_does_not_collect_or_save_data(self):
+        url = reverse("register")
+        response = self.client.get(url)
+        self.assertContains(response, "Inscrições ainda fechadas")
+        self.assertNotContains(response, 'name="phone"')
+        total = User.objects.count()
+        self.assertEqual(self.client.post(url).status_code, 403)
+        self.assertEqual(User.objects.count(), total)
 
     def test_registration_cannot_choose_admin_role(self):
         response = self.client.post(reverse("register"), {
