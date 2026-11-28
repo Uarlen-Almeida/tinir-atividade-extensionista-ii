@@ -6,7 +6,7 @@ Sistema para aproximar diaristas e clientes em Ariquemes–RO, com busca por bai
 
 **Autor:** Uarlen Almeida Lopes · Análise e Desenvolvimento de Sistemas · Atividade Extensionista II.
 
-O código foi desenvolvido com apoio de IA. Este repositório reúne a aplicação Django, a identidade visual, os testes e os materiais de apresentação para consulta dos tutores. A implantação no domínio **tinir.com.br** é uma etapa posterior. A coleta de fotos, feedback e demais evidências de aplicação na comunidade está pendente.
+O código foi desenvolvido com apoio de IA. Este repositório reúne a aplicação Django, a identidade visual, os testes e os materiais de apresentação para consulta dos tutores. O Django atende em **https://tinir.com.br**. As inscrições do piloto aguardam a definição do canal de suporte e do prazo de guarda. A coleta de fotos, feedback e demais evidências de aplicação na comunidade está pendente.
 
 ## Para os tutores
 
@@ -87,4 +87,4 @@ Não versionar `.env`, senhas, banco de dados, logs, nomes/telefones de particip
 
 ## Deploy na VPS
 
-Use `Dockerfile` e `compose.yaml`, com aplicação e PostgreSQL em contêineres separados. O Apache do aaPanel mantém o HTTPS e o certificado existente. Siga o guia de deploy e o prompt do Codex; não copie o código Python para a raiz pública do domínio. O deploy não foi executado nesta etapa.
+Use `Dockerfile` e `compose.yaml`, com aplicação e PostgreSQL em contêineres separados. O Apache do aaPanel mantém o HTTPS e o certificado existente. Os comandos para operar a instalação, validar um backup e reverter uma versão estão no [guia de deploy](docs/DEPLOY_AAPANEL.md).

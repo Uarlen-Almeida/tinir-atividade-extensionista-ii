@@ -30,7 +30,7 @@ Os arquivos HTML podem ser lidos pelo código no GitHub. Para visualizar os slid
 | --- | --- |
 | Código-fonte para consulta | Disponível neste repositório |
 | Vídeo pessoal de desenvolvimento, até cinco minutos | Pendente de gravação pelo estudante |
-| Implantação em tinir.com.br | Pendente de execução e verificação no servidor |
+| Implantação em tinir.com.br | Django disponível em HTTPS. Inscrições fechadas até a revisão da política de privacidade. |
 | Fotos, feedback e comprovação de uso pela comunidade | Coleta posterior, conforme informado pelo estudante |
 | Relatório final e links das evidências | Concluir após a aplicação real |
 
