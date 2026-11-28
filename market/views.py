@@ -1,0 +1,216 @@
+from urllib.parse import quote
+
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView, LogoutView, PasswordResetConfirmView, PasswordResetCompleteView
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponseNotAllowed
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+
+from .forms import OpportunityForm, PhoneAuthenticationForm, PrivacyRequestForm, ProfileForm, RegisterForm
+from .models import Neighborhood, Opportunity, ProfessionalProfile, Service, UsageEvent, User
+
+
+def record(request, action, resource_id=None):
+    if request.user.is_authenticated:
+        UsageEvent.objects.create(user=request.user, action=action, resource_id=resource_id)
+
+
+def home(request):
+    profiles = ProfessionalProfile.objects.filter(
+        status=ProfessionalProfile.Status.APPROVED, publish_phone=True, user__is_active=True,
+    ).prefetch_related("services", "neighborhoods").order_by("-approved_at")[:3]
+    return render(request, "market/home.html", {"profiles": profiles})
+
+
+def profile_list(request):
+    profiles = ProfessionalProfile.objects.filter(
+        status=ProfessionalProfile.Status.APPROVED, publish_phone=True, user__is_active=True,
+    ).select_related("user").prefetch_related("services", "neighborhoods")
+    service_id = request.GET.get("service", "")
+    neighborhood_id = request.GET.get("neighborhood", "")
+    if service_id.isdigit():
+        profiles = profiles.filter(services__id=service_id, services__active=True)
+    if neighborhood_id.isdigit():
+        profiles = profiles.filter(neighborhoods__id=neighborhood_id, neighborhoods__active=True)
+    record(request, "busca_executada")
+    return render(request, "market/profile_list.html", {
+        "profiles": profiles.distinct(),
+        "services": Service.objects.filter(active=True),
+        "neighborhoods": Neighborhood.objects.filter(active=True),
+        "selected_service": service_id, "selected_neighborhood": neighborhood_id,
+    })
+
+
+def profile_detail(request, pk):
+    profile = get_object_or_404(
+        ProfessionalProfile.objects.select_related("user").prefetch_related("services", "neighborhoods"),
+        pk=pk, status=ProfessionalProfile.Status.APPROVED, publish_phone=True, user__is_active=True,
+    )
+    record(request, "perfil_visualizado", profile.pk)
+    return render(request, "market/profile_detail.html", {"profile": profile})
+
+
+def professional_contact(request, pk):
+    profile = get_object_or_404(
+        ProfessionalProfile.objects.select_related("user"), pk=pk,
+        status=ProfessionalProfile.Status.APPROVED, publish_phone=True, user__is_active=True,
+    )
+    record(request, "contato_whatsapp_clicado", profile.pk)
+    text = quote(f"Olá, {profile.display_name}! Encontrei seu perfil no Tinir e gostaria de conversar sobre um serviço.")
+    return redirect(f"https://wa.me/{profile.user.phone.lstrip('+')}?text={text}")
+
+
+def register(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+    form = RegisterForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        login(request, user)
+        messages.success(request, "Cadastro criado. Agora você pode completar seus dados.")
+        return redirect("dashboard")
+    return render(request, "market/register.html", {"form": form})
+
+
+class TinirLoginView(LoginView):
+    template_name = "market/login.html"
+    authentication_form = PhoneAuthenticationForm
+    redirect_authenticated_user = True
+
+
+class TinirLogoutView(LogoutView):
+    pass
+
+
+class TinirPasswordResetConfirmView(PasswordResetConfirmView):
+    template_name = "market/reset_password.html"
+    success_url = "/senha-alterada/"
+
+
+class TinirPasswordResetCompleteView(PasswordResetCompleteView):
+    template_name = "market/reset_complete.html"
+
+
+@login_required
+def dashboard(request):
+    if request.user.role == User.Role.PROFESSIONAL:
+        profile = ProfessionalProfile.objects.filter(user=request.user).first()
+        opportunities = Opportunity.objects.none()
+        if profile and profile.public:
+            opportunities = Opportunity.objects.filter(
+                status=Opportunity.Status.APPROVED, allow_contact=True, client__is_active=True,
+            ).select_related("service", "neighborhood")[:20]
+        return render(request, "market/dashboard_professional.html", {"profile": profile, "opportunities": opportunities})
+    if request.user.role == User.Role.CLIENT:
+        items = Opportunity.objects.filter(client=request.user).select_related("service", "neighborhood")
+        return render(request, "market/dashboard_client.html", {"opportunities": items})
+    return redirect("admin:index")
+
+
+@login_required
+def profile_edit(request):
+    if request.user.role != User.Role.PROFESSIONAL:
+        raise PermissionDenied
+    profile = ProfessionalProfile.objects.filter(user=request.user).first()
+    created = profile is None
+    form = ProfileForm(request.POST or None, instance=profile)
+    if request.method == "POST" and form.is_valid():
+        profile = form.save(commit=False)
+        profile.user = request.user
+        profile.status = ProfessionalProfile.Status.PENDING
+        profile.save()
+        form.save_m2m()
+        record(request, "perfil_criado" if created else "perfil_atualizado", profile.pk)
+        messages.success(request, "Perfil salvo e enviado para análise.")
+        return redirect("dashboard")
+    return render(request, "market/form_page.html", {"form": form, "title": "Meu perfil", "hint": "Seu perfil ficará público após aprovação. Bairros são áreas de atendimento, não seu endereço."})
+
+
+@login_required
+def opportunity_create(request):
+    if request.user.role != User.Role.CLIENT:
+        raise PermissionDenied
+    form = OpportunityForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        item = form.save(commit=False)
+        item.client = request.user
+        item.save()
+        record(request, "oportunidade_criada", item.pk)
+        messages.success(request, "Oportunidade recebida. Ela será publicada após análise.")
+        return redirect("dashboard")
+    return render(request, "market/form_page.html", {"form": form, "title": "Publicar oportunidade", "hint": "Informe somente bairro e período. Combine endereço completo diretamente com a profissional."})
+
+
+@login_required
+def opportunity_edit(request, pk):
+    item = get_object_or_404(Opportunity, pk=pk, client=request.user)
+    if request.user.role != User.Role.CLIENT or item.status == Opportunity.Status.CLOSED:
+        raise PermissionDenied
+    form = OpportunityForm(request.POST or None, instance=item)
+    if request.method == "POST" and form.is_valid():
+        item = form.save(commit=False)
+        item.status = Opportunity.Status.PENDING
+        item.published_at = None
+        item.save()
+        record(request, "oportunidade_atualizada", item.pk)
+        messages.success(request, "Alteração enviada para nova análise.")
+        return redirect("dashboard")
+    return render(request, "market/form_page.html", {"form": form, "title": "Editar oportunidade"})
+
+
+@login_required
+def opportunity_close(request, pk):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    item = get_object_or_404(Opportunity, pk=pk, client=request.user)
+    if request.user.role != User.Role.CLIENT:
+        raise PermissionDenied
+    item.status = Opportunity.Status.CLOSED
+    item.closed_at = timezone.now()
+    item.save(update_fields=["status", "closed_at"])
+    record(request, "oportunidade_encerrada", item.pk)
+    messages.success(request, "Oportunidade encerrada.")
+    return redirect("dashboard")
+
+
+@login_required
+def opportunity_contact(request, pk):
+    if request.user.role != User.Role.PROFESSIONAL:
+        raise PermissionDenied
+    profile = ProfessionalProfile.objects.filter(user=request.user, status=ProfessionalProfile.Status.APPROVED, publish_phone=True).first()
+    if not profile:
+        raise PermissionDenied
+    item = get_object_or_404(
+        Opportunity.objects.select_related("client", "service"), pk=pk,
+        status=Opportunity.Status.APPROVED, allow_contact=True, client__is_active=True,
+    )
+    record(request, "oportunidade_visualizada", item.pk)
+    record(request, "contato_oportunidade_clicado", item.pk)
+    text = quote(f"Olá! Sou {profile.display_name}, diarista cadastrada no Tinir. Vi sua oportunidade de {item.service.name} e gostaria de conversar.")
+    return redirect(f"https://wa.me/{item.client.phone.lstrip('+')}?text={text}")
+
+
+@login_required
+def privacy_request(request):
+    form = PrivacyRequestForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        item = form.save(commit=False)
+        item.user = request.user
+        item.save()
+        if item.kind == item.Kind.HIDE and request.user.role == User.Role.PROFESSIONAL:
+            ProfessionalProfile.objects.filter(user=request.user).update(status=ProfessionalProfile.Status.HIDDEN)
+        messages.success(request, "Pedido registrado. Se pediu ocultação, seu perfil já saiu da busca.")
+        return redirect("dashboard")
+    return render(request, "market/form_page.html", {"form": form, "title": "Meus dados", "hint": "Você pode pedir correção, ocultação ou exclusão dos dados do piloto."})
+
+
+def help_page(request):
+    return render(request, "market/help.html")
+
+
+def privacy_page(request):
+    return render(request, "market/privacy.html")
+

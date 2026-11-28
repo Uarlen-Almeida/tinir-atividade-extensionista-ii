@@ -1,0 +1,10 @@
+# Inserir DENTRO do VirtualHost HTTPS (:443) já existente de tinir.com.br.
+# Requer mod_proxy, mod_proxy_http e mod_headers.
+# Manter as diretivas de certificado e renovação criadas pelo aaPanel.
+# Não duplicar um bloco de proxy já configurado no painel.
+ProxyRequests Off
+ProxyPreserveHost On
+RequestHeader set X-Forwarded-Proto "https"
+ProxyPass "/.well-known/" "!"
+ProxyPass "/" "http://127.0.0.1:8011/"
+ProxyPassReverse "/" "http://127.0.0.1:8011/"

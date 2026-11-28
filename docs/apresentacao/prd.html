@@ -1,0 +1,870 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Requisitos do produto · Tinir</title><link rel="icon" type="image/png" href="../../static/market/brand/favicon.png"><link rel="stylesheet" href="projeto.css"><nav><a href="/projeto/">← Apresentação</a> <a href="http://127.0.0.1:8000/">Abrir o Tinir</a></nav><main class="doc"><h1 id="prd--tinir-conexão-local-entre-diaristas-e-clientes">PRD —
+Tinir: conexão local entre diaristas e clientes</h1>
+<p><strong>Versão:</strong> 1.1 — implementação em Python com apoio de
+IA<br />
+<strong>Data:</strong> 02/10/2026<br />
+<strong>Responsável pelo projeto:</strong> Uarlen Almeida Lopes<br />
+<strong>Contexto:</strong> Atividade Extensionista II, CST em Análise e
+Desenvolvimento de Sistemas, UNINTER<br />
+<strong>Domínio previsto:</strong> <code>tinir.com.br</code><br />
+<strong>Estado:</strong> documento de planejamento do piloto. Uma versão
+privada já permite testar os fluxos com perfis fictícios. Resultados de
+campo dependem da aplicação com participantes reais.</p>
+<h2 id="1-resumo-executivo">1. Resumo executivo</h2>
+<p>Tinir será um site gratuito para aproximar <strong>diaristas de
+Ariquemes–RO</strong> e pessoas da cidade que procuram serviços de
+limpeza. A primeira versão permitirá que a profissional publique seu
+perfil, serviços, bairros atendidos e disponibilidade; o cliente poderá
+buscar por bairro e serviço, consultar o perfil e iniciar contato direto
+por WhatsApp. O cliente também poderá publicar uma oportunidade, que uma
+diarista cadastrada poderá consultar. O Tinir não receberá pagamentos,
+cobrará comissão nem confirmará contratações.</p>
+<p>O produto transforma o levantamento feito na Atividade Extensionista
+I em um serviço funcional e testável. A entrega da II inclui
+desenvolvimento, aplicação com pessoas reais da comunidade, coleta de
+retorno e provas verificáveis. Os dez registros do estudo anterior não
+serão tratados como usuários reais deste piloto sem confirmação e
+participação efetiva.</p>
+<p><strong>ODS priorizados para esta etapa:</strong> 8 (trabalho decente
+e crescimento econômico), 9 (indústria, inovação e infraestrutura) e 10
+(redução das desigualdades). O benefício concreto a relatar dependerá
+dos resultados observados; o site por si só não demonstra aumento de
+renda ou contratação.</p>
+<h2 id="2-problema-público-e-hipótese">2. Problema, público e
+hipótese</h2>
+<p><strong>Problema:</strong> divulgação dispersa em indicações e
+mensagens dificulta encontrar diaristas por serviço, bairro e
+disponibilidade. Cadastros extensos e interfaces complexas também podem
+afastar quem usa principalmente o celular e o WhatsApp.</p>
+<p><strong>Público primário:</strong> diaristas adultas que atendem
+Ariquemes.<br />
+<strong>Público secundário:</strong> moradores e pequenos negócios de
+Ariquemes que procuram serviços de limpeza.<br />
+<strong>Operação do piloto:</strong> administrada pelo estudante, com
+convite e acompanhamento direto de participantes locais.</p>
+<p><strong>Hipótese a testar:</strong> participantes conseguem
+criar/consultar um perfil, localizar uma opção relevante e iniciar
+contato com menos dificuldade que em uma lista desorganizada de
+mensagens. Essa é uma hipótese; o teste não deve ser relatado como prova
+de uma contratação.</p>
+<p><strong>Metas de recrutamento, não exigências acadêmicas:</strong>
+convidar de 3 a 5 diaristas e de 2 a 3 potenciais clientes para executar
+tarefas reais. Não estabelecer número de impacto antes da aplicação.</p>
+<h2 id="3-objetivos-e-medidas">3. Objetivos e medidas</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Objetivo</th>
+<th>Como medir no piloto</th>
+<th>Critério inicial de aprendizado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Permitir cadastro utilizável pelo celular</td>
+<td>Conclusões de cadastro e dificuldades observadas</td>
+<td>Identificar se as convidadas concluem o fluxo com pouca ou nenhuma
+ajuda; registrar quem precisou de ajuda.</td>
+</tr>
+<tr class="even">
+<td>Facilitar descoberta local</td>
+<td>Tarefas de busca por serviço/bairro concluídas</td>
+<td>Participante encontra um perfil relevante e entende a área
+atendida.</td>
+</tr>
+<tr class="odd">
+<td>Facilitar contato direto</td>
+<td>Cliques no botão de WhatsApp e relato do usuário</td>
+<td>Medir início de contato separadamente de conversa concluída ou
+contratação.</td>
+</tr>
+<tr class="even">
+<td>Validar utilidade e acessibilidade</td>
+<td>Respostas de feedback, reunião gravada e problemas encontrados</td>
+<td>Registrar melhorias específicas e aplicar as correções viáveis.</td>
+</tr>
+<tr class="odd">
+<td>Comprovar aplicação</td>
+<td>Acessos autenticados com nome, data e horário, mais feedback
+real</td>
+<td>Gerar evidência restrita e legível para o relatório, sem expor logs
+ao público.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Métricas operacionais:</strong> profissionais aprovadas,
+oportunidades publicadas, participantes ativos, buscas executadas,
+cliques de contato e taxa de conclusão das tarefas do teste. Não inferir
+resultado econômico a partir dessas métricas.</p>
+<h2 id="4-escopo-da-versão-inicial">4. Escopo da versão inicial</h2>
+<h3 id="41-incluído">4.1 Incluído</h3>
+<ol type="1">
+<li>Site público responsivo com explicação do serviço, busca, listagem
+de diaristas e ajuda curta.</li>
+<li>Cadastro de profissional e cliente com nome, telefone, senha, cidade
+e aceite informado dos dados necessários ao serviço; perfil profissional
+só aparece após revisão administrativa.</li>
+<li>Perfil da diarista com nome de exibição, tipos de limpeza, bairros
+atendidos, breve descrição, disponibilidade simples por dia da semana e
+botão de contato via WhatsApp, se autorizado.</li>
+<li>Busca por serviço e bairro, inclusive sem login; listagem de perfis
+aprovados e ativos.</li>
+<li>Publicação de oportunidade pelo cliente cadastrado: tipo de serviço,
+bairro, data ou período aproximado e descrição curta; revisão antes de
+ficar visível.</li>
+<li>Consulta de oportunidades pela profissional autenticada, com contato
+direto quando permitido.</li>
+<li>Painel administrativo para aprovar, ocultar, editar com
+rastreabilidade e encerrar cadastros ou oportunidades; visão de eventos
+de uso do piloto.</li>
+<li>Registro de eventos autenticados com identidade do usuário, data,
+hora, fuso e ação realizada, acessível apenas à administração.
+Exportação/prints controlados para a avaliação.</li>
+<li>Páginas de privacidade e funcionamento com linguagem simples, canal
+para solicitar correção ou retirada de perfil e indicação clara de que o
+Tinir não verifica a qualidade dos serviços nem participa do
+pagamento.</li>
+</ol>
+<h3 id="42-fora-do-escopo-inicial">4.2 Fora do escopo inicial</h3>
+<p>Aplicativo nativo, pagamentos, comissões, chat interno, avaliações
+públicas, ranqueamento patrocinado, notificações automáticas,
+verificação documental de profissionais e expansão para outras
+cidades/categorias. Um mapa com localização aproximada fica para a
+próxima versão, salvo se for validado como essencial nas entrevistas e
+couber no cronograma. Em nenhum caso publicar ponto de residência.</p>
+<p><strong>Observação de continuidade:</strong> a proposta da Atividade
+I citava mapa e outras profissões. O relatório da II deve declarar
+expressamente o recorte executado e as funções adiadas, sem afirmar que
+todo o sistema originalmente imaginado foi implementado.</p>
+<h2 id="5-papéis-e-jornadas">5. Papéis e jornadas</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Papel</th>
+<th>Jornada principal</th>
+<th>Permissões</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Visitante</td>
+<td>Abrir o site → buscar serviço/bairro → ver perfil público → iniciar
+contato autorizado</td>
+<td>Consultar somente conteúdo aprovado; não publicar
+oportunidades.</td>
+</tr>
+<tr class="even">
+<td>Diarista</td>
+<td>Cadastrar-se → completar perfil → aguardar aprovação → ajustar
+disponibilidade → consultar oportunidades</td>
+<td>Editar apenas os próprios dados; publicar perfil após aprovação;
+consultar contatos de oportunidades conforme regra de acesso.</td>
+</tr>
+<tr class="odd">
+<td>Cliente</td>
+<td>Cadastrar-se → publicar oportunidade → acompanhar estado → consultar
+perfis → contatar profissional</td>
+<td>Editar e encerrar apenas as próprias oportunidades.</td>
+</tr>
+<tr class="even">
+<td>Administrador</td>
+<td>Revisar cadastros e oportunidades → moderar → acompanhar teste →
+exportar provas</td>
+<td>Acesso restrito, auditado e sem exposição pública dos dados de
+avaliação.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fluxos-essenciais">Fluxos essenciais</h3>
+<p><strong>A. Encontrar profissional:</strong> escolher tipo de limpeza
+e bairro; receber resultados aprovados; abrir perfil; entender
+disponibilidade e bairro atendido; tocar no botão de WhatsApp com
+mensagem inicial editável. Se não houver resultados, mostrar estado
+vazio útil e opção de alterar filtros.</p>
+<p><strong>B. Publicar perfil:</strong> informar campos mínimos, rever
+como ficará público, consentir com a divulgação do canal de contato,
+enviar para análise; receber estado “em revisão”; após aprovação, editar
+ou solicitar ocultação.</p>
+<p><strong>C. Publicar oportunidade:</strong> cliente autenticado
+preenche serviço, bairro, período e descrição, sem endereço completo ou
+dado sensível; oportunidade passa por revisão; cliente pode encerrá-la;
+itens vencidos ou encerrados saem da busca.</p>
+<p><strong>D. Apresentação e teste:</strong> participante entra com
+conta individual, executa uma tarefa orientada, explica dificuldades,
+responde ao formulário e autoriza separadamente eventual gravação da
+reunião. O administrador consulta eventos com nome/data/hora para
+comprovação.</p>
+<h2 id="6-requisitos-funcionais-e-aceite">6. Requisitos funcionais e
+aceite</h2>
+<p><strong>Prioridade P0:</strong> indispensável para colocar o piloto
+em uso. <strong>P1:</strong> útil se o prazo permitir. Cada teste abaixo
+deve ser executado em celular e, quando aplicável, também em
+computador.</p>
+<table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Prioridade</th>
+<th>Requisito</th>
+<th>Critério de aceite verificável</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RF01</td>
+<td>P0</td>
+<td>Página inicial explica público, gratuidade, cobertura e contato
+direto.</td>
+<td>Visitante encontra busca e explicação de funcionamento sem criar
+conta.</td>
+</tr>
+<tr class="even">
+<td>RF02</td>
+<td>P0</td>
+<td>Cadastro individual com papéis cliente e diarista.</td>
+<td>Campos obrigatórios validados; senha não aparece em relatórios;
+conta nova começa com estado definido.</td>
+</tr>
+<tr class="odd">
+<td>RF03</td>
+<td>P0</td>
+<td>Login, saída e recuperação de acesso supervisionada no piloto.</td>
+<td>Usuário só edita recursos próprios; recuperação não revela a senha
+existente; tentativa inválida não dá acesso.</td>
+</tr>
+<tr class="even">
+<td>RF04</td>
+<td>P0</td>
+<td>Diarista cria e edita perfil e disponibilidade.</td>
+<td>Dados salvos reaparecem na edição; alteração de campo público
+sensível pode voltar à revisão.</td>
+</tr>
+<tr class="odd">
+<td>RF05</td>
+<td>P0</td>
+<td>Administrador aprova ou oculta perfis.</td>
+<td>Perfil pendente/oculto não surge na busca pública; decisão registra
+autor e horário.</td>
+</tr>
+<tr class="even">
+<td>RF06</td>
+<td>P0</td>
+<td>Visitante filtra profissionais por bairro e serviço.</td>
+<td>Resultados correspondem aos filtros; ausência de resultado exibe
+orientação.</td>
+</tr>
+<tr class="odd">
+<td>RF07</td>
+<td>P0</td>
+<td>Contato via WhatsApp somente em perfil autorizado.</td>
+<td>Botão abre o número correto com texto editável; clique é registrado
+como evento, sem afirmar que houve conversa.</td>
+</tr>
+<tr class="even">
+<td>RF08</td>
+<td>P0</td>
+<td>Cliente cria, edita e encerra oportunidade.</td>
+<td>Apenas dono/admin alteram; oportunidade encerrada não aparece como
+aberta.</td>
+</tr>
+<tr class="odd">
+<td>RF09</td>
+<td>P0</td>
+<td>Administrador revisa oportunidades antes da publicação.</td>
+<td>Descrição rejeitada ou pendente não é exibida; dados de endereço
+completo não são publicados.</td>
+</tr>
+<tr class="even">
+<td>RF10</td>
+<td>P0</td>
+<td>Profissional autenticada vê oportunidades abertas e inicia contato
+autorizado.</td>
+<td>Apenas registros ativos são exibidos; acesso a contatos segue
+permissão configurada.</td>
+</tr>
+<tr class="odd">
+<td>RF11</td>
+<td>P0</td>
+<td>Sistema registra eventos de acesso autenticado.</td>
+<td>Um login e ao menos uma ação de cada participante geram nome, data,
+hora, fuso e tipo de evento consultáveis por admin.</td>
+</tr>
+<tr class="even">
+<td>RF12</td>
+<td>P0</td>
+<td>Usuário pode solicitar correção, desativação ou retirada dos
+dados.</td>
+<td>Admin recebe solicitação, retira o conteúdo público e trata
+eventuais registros acadêmicos conforme a autorização e a política de
+retenção informada ao participante.</td>
+</tr>
+<tr class="odd">
+<td>RF13</td>
+<td>P1</td>
+<td>Página de ajuda com passos ilustrados de cadastro e busca.</td>
+<td>Participante consegue consultar instruções pelo celular e voltar à
+tarefa.</td>
+</tr>
+<tr class="even">
+<td>RF14</td>
+<td>P1</td>
+<td>Painel de métricas agregadas e exportação selecionada.</td>
+<td>Contagens têm definição e período; exportação não inclui senhas ou
+segredos.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-requisitos-de-qualidade-e-proteção">7. Requisitos de qualidade
+e proteção</h2>
+<table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Requisito</th>
+<th>Verificação no piloto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RNF01</td>
+<td>Layout responsivo, com prioridade para telas de celular.</td>
+<td>Cadastro, busca, perfil e oportunidade utilizáveis em larguras de
+celular sem rolagem horizontal.</td>
+</tr>
+<tr class="even">
+<td>RNF02</td>
+<td>Linguagem simples, rótulos claros, mensagens de erro úteis e
+navegação por teclado.</td>
+<td>Teste manual com teclado e leitura dos rótulos; participantes
+entendem o erro e como corrigi-lo.</td>
+</tr>
+<tr class="odd">
+<td>RNF03</td>
+<td>Contraste, foco visível e tamanhos de toque adequados, usando WCAG
+2.2 como referência de projeto.</td>
+<td>Checklist de acessibilidade aplicado às telas críticas; registrar
+correções e limitações.</td>
+</tr>
+<tr class="even">
+<td>RNF04</td>
+<td>HTTPS, controle de sessão e autorização por recurso.</td>
+<td>Site não serve formulário autenticado por HTTP; testes negam
+leitura/edição de registro alheio.</td>
+</tr>
+<tr class="odd">
+<td>RNF05</td>
+<td>Senhas protegidas pelo sistema de autenticação do Django, consultas
+via ORM, proteção contra CSRF e saída HTML escapada.</td>
+<td>Revisão dos formulários, permissões e configurações; testes de
+entrada maliciosa, sem expor dados em mensagens de erro.</td>
+</tr>
+<tr class="even">
+<td>RNF06</td>
+<td>Coleta mínima e acesso restrito aos logs identificados.</td>
+<td>Apenas admin vê eventos nominativos; páginas públicas mostram apenas
+dados aprovados.</td>
+</tr>
+<tr class="odd">
+<td>RNF07</td>
+<td>Backup e restauração antes da aplicação com usuários.</td>
+<td>Cópia criada e procedimento de restauração ensaiado em ambiente de
+teste.</td>
+</tr>
+<tr class="even">
+<td>RNF08</td>
+<td>Desempenho adequado a conexão móvel comum.</td>
+<td>Páginas principais carregam sem imagens excessivas; medir em dois
+aparelhos/conexões disponíveis e registrar condições.</td>
+</tr>
+<tr class="odd">
+<td>RNF09</td>
+<td>Falhas recuperáveis.</td>
+<td>Formulários preservam dados não sensíveis após erro e não duplicam
+publicação em novo envio.</td>
+</tr>
+</tbody>
+</table>
+<p>Estas são decisões de projeto e testes internos. A política de
+privacidade, retenção de dados e eventual publicação ampla do site devem
+ser revisadas antes de abrir o cadastro ao público geral.</p>
+<h2 id="8-dados-e-eventos-propostos">8. Dados e eventos propostos</h2>
+<h3 id="81-modelo-lógico-inicial">8.1 Modelo lógico inicial</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Entidade</th>
+<th>Campos principais</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>usuarios</code></td>
+<td>id, nome, telefone, hash_senha, papel, cidade, status,
+criado_em</td>
+<td>Telefone privado por padrão; nome real sustenta acesso identificável
+no piloto.</td>
+</tr>
+<tr class="even">
+<td><code>perfis_profissionais</code></td>
+<td>id, usuario_id, nome_exibicao, descricao, visivel, aprovado_em</td>
+<td>Conteúdo público separado da conta.</td>
+</tr>
+<tr class="odd">
+<td><code>servicos</code></td>
+<td>id, nome, ativo</td>
+<td>Lista curta: faxina comum, faxina pesada, pós-obra, passadoria,
+conforme validação.</td>
+</tr>
+<tr class="even">
+<td><code>perfil_servicos</code></td>
+<td>perfil_id, servico_id</td>
+<td>Relação muitos para muitos.</td>
+</tr>
+<tr class="odd">
+<td><code>bairros</code> e <code>perfil_bairros</code></td>
+<td>bairro_id, nome; perfil_id, bairro_id</td>
+<td>Áreas de atendimento; sem coordenada da residência.</td>
+</tr>
+<tr class="even">
+<td><code>disponibilidades</code></td>
+<td>id, perfil_id, dia_semana, turno, atualizado_em</td>
+<td>Indicação de disponibilidade, não reserva garantida.</td>
+</tr>
+<tr class="odd">
+<td><code>oportunidades</code></td>
+<td>id, cliente_id, servico_id, bairro_id, periodo, descricao, status,
+publicado_em, encerrado_em</td>
+<td>Endereço preciso é combinado fora do site.</td>
+</tr>
+<tr class="even">
+<td><code>eventos_uso</code></td>
+<td>id, usuario_id, tipo_evento, recurso_id, criado_em_utc</td>
+<td>Exibição administrativa em <code>America/Porto_Velho</code>, com
+data/hora/fuso explícitos.</td>
+</tr>
+<tr class="odd">
+<td><code>moderacao</code></td>
+<td>id, admin_id, tipo_recurso, recurso_id, acao, motivo, criado_em</td>
+<td>Histórico de decisões administrativas.</td>
+</tr>
+<tr class="even">
+<td><code>solicitacoes_privacidade</code></td>
+<td>id, usuario_id, tipo, status, criado_em, resolvido_em</td>
+<td>Controle de pedidos de correção/retirada.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-eventos-mínimos">8.2 Eventos mínimos</h3>
+<p>Registrar <code>login</code>, <code>perfil_criado</code>,
+<code>perfil_atualizado</code>, <code>busca_executada</code> quando
+autenticada, <code>perfil_visualizado</code> quando autenticado,
+<code>contato_whatsapp_clicado</code>, <code>oportunidade_criada</code>
+e <code>oportunidade_visualizada</code>. Evitar registrar texto livre,
+número de telefone, senha, conteúdo de mensagem ou endereço completo no
+evento. Para evidência, selecionar amostras reais vinculadas ao feedback
+dos participantes; a contagem de visitas anônimas não substitui a
+identificação pedida no roteiro.</p>
+<h2 id="9-telas-e-conteúdo">9. Telas e conteúdo</h2>
+<ol type="1">
+<li><strong>Início:</strong> proposta, busca rápida, como funciona,
+gratuidade e alcance em Ariquemes.</li>
+<li><strong>Resultados:</strong> filtros de bairro/serviço, cartões de
+perfil, estado vazio e ajuda.</li>
+<li><strong>Perfil público:</strong> serviços, bairros atendidos,
+disponibilidade indicativa e WhatsApp autorizado.</li>
+<li><strong>Cadastro e login:</strong> opção clara “Quero oferecer
+serviços” / “Procuro uma diarista”.</li>
+<li><strong>Minha área — profissional:</strong> editar perfil,
+disponibilidade e consultar oportunidades.</li>
+<li><strong>Minha área — cliente:</strong> publicar, editar e encerrar
+oportunidade.</li>
+<li><strong>Admin:</strong> fila de aprovação, usuários, oportunidades,
+eventos e solicitações.</li>
+<li><strong>Ajuda e privacidade:</strong> passos de uso, regras de
+publicação e canal de suporte.</li>
+</ol>
+<p>Nenhuma tela deve sugerir que o Tinir verificou antecedentes,
+garantiu um serviço, assegurou pagamento ou confirmou reserva. A
+disponibilidade é informada pela própria profissional e precisa ser
+combinada diretamente.</p>
+<h2 id="10-tecnologia-e-implantação-sugeridas">10. Tecnologia e
+implantação sugeridas</h2>
+<h3 id="decisão-de-stack">Decisão de stack</h3>
+<p><strong>Python + Django + PostgreSQL</strong>, com páginas públicas
+renderizadas no servidor e CSS responsivo. O painel administrativo do
+Django atende à moderação e ao acompanhamento do piloto; as páginas dos
+participantes terão interface própria, com linguagem simples. Essa
+escolha usa uma aplicação e um banco, evitando a complexidade de manter
+front-end e API separados. A documentação oficial do Django oferece
+autenticação, permissões e painel administrativo que podem ser adaptados
+ao projeto. A IA poderá gerar a estrutura, telas, modelos, migrações e
+testes, mas cada fluxo será executado e revisado antes da
+publicação.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Camada</th>
+<th>Sugestão</th>
+<th>Razão e condição</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Linguagem e framework</td>
+<td>Python e Django em versão estável com suporte</td>
+<td>Modelos, migrações, autenticação, proteção de formulários e painel
+administrativo em uma base de código.</td>
+</tr>
+<tr class="even">
+<td>Interface</td>
+<td>Templates do Django, HTML, CSS responsivo e JavaScript apenas onde
+necessário</td>
+<td>Páginas leves para celular; evita dependência de aplicação móvel ou
+interface separada.</td>
+</tr>
+<tr class="odd">
+<td>Banco</td>
+<td>PostgreSQL</td>
+<td>Banco relacional com migrações geradas pelo Django.</td>
+</tr>
+<tr class="even">
+<td>Hospedagem</td>
+<td>Serviço que execute Django com PostgreSQL, como Render, sujeito a
+custo e recursos disponíveis</td>
+<td>A documentação do Render descreve implantação de Django com
+PostgreSQL; confirmar plano, backup, domínio e região antes de
+contratar.</td>
+</tr>
+<tr class="odd">
+<td>Código</td>
+<td>Repositório Git com README, esquema/migrações, instruções de teste e
+<code>.env.example</code></td>
+<td>Permite demonstrar desenvolvimento sem publicar credenciais ou banco
+real.</td>
+</tr>
+<tr class="even">
+<td>Evidências</td>
+<td>Pasta privada com vídeo, slides, gravação, capturas, feedback e
+exportações selecionadas</td>
+<td>Links de leitura para avaliador; separar material público de dados
+de participantes.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ambientes:</strong> desenvolvimento local com banco isolado;
+teste em endereço restrito; produção em
+<code>https://tinir.com.br</code> depois de validar DNS, certificado,
+banco, backups e formulários. A configuração e as credenciais devem
+ficar fora do repositório. Não reutilizar dados do ERP ou do sistema de
+campanhas.</p>
+<p><strong>Decisão de autenticação para o piloto:</strong> modelo de
+usuário personalizado no Django desde a primeira migração, com telefone
+normalizado e único como identificador, senha protegida pelo framework,
+aprovação administrativa dos participantes convidados e recuperação
+supervisionada com código ou link temporário após confirmação de
+identidade. O telefone informado não será considerado verificado apenas
+porque foi digitado. Não enviar senha existente por WhatsApp. Antes de
+cadastro aberto ao público, reavaliar verificação de telefone,
+recuperação em escala e prevenção de contas falsas.</p>
+<h3 id="processo-de-criação-com-ia">Processo de criação com IA</h3>
+<ol type="1">
+<li>Converter cada RF e tela deste PRD em uma tarefa pequena, com
+critério de aceite e modelo de dados afetado.</li>
+<li>Gerar código em etapas: projeto/configuração, usuários, perfis,
+busca, oportunidades, moderação, eventos e interface. Versionar cada
+etapa no Git.</li>
+<li>Revisar migrações e alterações de dados antes de executá-las; não
+fornecer credenciais reais, banco de produção ou dados dos participantes
+ao gerador de código.</li>
+<li>Executar testes de autorização e fluxos principais; fazer revisão
+manual das páginas no celular e corrigir defeitos encontrados.</li>
+<li>Implantar em teste, validar com dados fictícios, limpar esses dados
+e só então convidar usuários reais.</li>
+</ol>
+<p>O uso de IA deve ser descrito com transparência se for relevante no
+relatório. O estudante precisa compreender e conseguir demonstrar as
+funções entregues e relatar o que realmente fez, testou e aplicou.</p>
+<h2 id="11-plano-de-testes-e-critérios-para-abrir-o-piloto">11. Plano de
+testes e critérios para abrir o piloto</h2>
+<ol type="1">
+<li>Criar contas de teste de cada papel, publicar e ocultar um perfil,
+publicar e encerrar uma oportunidade.</li>
+<li>Confirmar que visitante não acessa administração e que
+cliente/profissional não edita dados de outra conta.</li>
+<li>Testar cadastro, busca, leitura e contato em pelo menos dois
+tamanhos de tela; executar navegação por teclado.</li>
+<li>Validar que botões de WhatsApp abrem o número autorizado e mensagem
+editável.</li>
+<li>Confirmar que eventos identificados têm data/hora/fuso corretos;
+conferir exibição em <code>America/Porto_Velho</code>.</li>
+<li>Confirmar backup, restauração, HTTPS, tratamento de erro e ausência
+de credenciais no repositório.</li>
+<li>Fazer demonstração seca com dados fictícios; limpar esses dados e
+distinguir o teste interno da aplicação real.</li>
+</ol>
+<p><strong>Pronto para apresentar:</strong> RF01–RF12 funcionam no
+cenário principal, os testes de permissão passam, participantes
+convidados conseguem acessar, e há procedimento de suporte se alguém não
+conseguir entrar. Pendências P1 podem ficar documentadas.</p>
+<h2 id="12-aplicação-online-e-evidências-acadêmicas">12. Aplicação
+online e evidências acadêmicas</h2>
+<h3 id="121-antes-da-reunião">12.1 Antes da reunião</h3>
+<ul>
+<li>Confirmar no AVA a data final e perguntar ao Canal de Tutoria se
+<strong>toda a aplicação pode ser remota</strong>. O roteiro menciona
+realização presencial na região do polo e, ao mesmo tempo, aceita
+reunião gravada online e declaração de aplicação remota. Manter
+participantes ligados à comunidade local de Ariquemes.</li>
+<li>Convidar pessoas reais; registrar nome, papel e autorização para
+usar dados estritamente necessários na avaliação. Explicar separadamente
+a gravação da reunião e oferecer participação sem exposição pública do
+telefone.</li>
+<li>Preparar slides curtos, contas, link do site, tarefas orientadas e
+formulário de retorno. Testar permissões dos links em uma janela sem
+login prévio.</li>
+</ul>
+<h3 id="122-roteiro-da-reunião-comunitária--30-a-40-minutos">12.2
+Roteiro da reunião comunitária — 30 a 40 minutos</h3>
+<ol type="1">
+<li>Apresentação do estudante, problema e objetivo do Tinir — 5
+min.</li>
+<li>Demonstração de cadastro, busca, perfil e oportunidade — 10
+min.</li>
+<li>Uso pelos participantes nos próprios dispositivos — 10 a 15
+min.</li>
+<li>Perguntas, dificuldades e respostas ao formulário — 10 min.</li>
+</ol>
+<p>Gravar a reunião quando autorizado e guardar o link em acesso
+controlado. Em seguida, oferecer uma janela de alguns dias para uso
+adicional. Não inventar interação ou transação para preencher
+métricas.</p>
+<h3 id="123-duas-comprovações-distintas">12.3 Duas comprovações
+distintas</h3>
+<p><strong>Desenvolvimento:</strong> vídeo individual do estudante,
+iniciado com apresentação pessoal, explicando problema, site e
+funcionalidades, com <strong>até 5 minutos</strong>; link do
+código-fonte acessível para avaliação; materiais pertinentes, como
+slides e instruções.</p>
+<p><strong>Aplicação:</strong> escolher e documentar a via pertinente do
+roteiro. Para a via específica de software, coletar <strong>(a) prints
+de feedback real dos usuários e (b) prints do fluxo de dados/acessos com
+nome, data e horário</strong>. A gravação da reunião online pode
+complementar a prova e é prevista como outra via no roteiro. Dados
+identificados ficam em material de acesso restrito ao avaliador, e não
+nas páginas públicas do Tinir.</p>
+<p><strong>Dados no relatório:</strong> descrever quem participou,
+tarefas realizadas, dificuldades observadas, correções feitas e o que
+não foi comprovado. Clique em contato não é contratação; perfil criado
+não é emprego gerado. Os registros construídos para a Atividade I
+permanecem identificados como material anterior, sem contá-los como
+participantes da II.</p>
+<h3 id="124-pacote-de-entrega">12.4 Pacote de entrega</h3>
+<ul>
+<li><code>tinir.com.br</code> em funcionamento e instrução de teste para
+o avaliador;</li>
+<li>repositório ou pacote de código com acesso de leitura, README e
+dados de demonstração sem informação pessoal;</li>
+<li>vídeo individual de até 5 minutos;</li>
+<li>gravação da reunião, se realizada/autorizada, e slides;</li>
+<li>prints selecionados de feedback e de acessos com
+nome/data/hora;</li>
+<li>cronograma executado com pelo menos oito tarefas e duração em
+dias;</li>
+<li>relatório preenchido no <strong>modelo retificado</strong> da
+Atividade II, convertido em PDF, com pelo menos três
+aprendizados/dificuldades concretos;</li>
+<li>campos do AVA coerentes com o PDF: título, local, quantidade real de
+pessoas impactadas em algarismos, modalidade, iniciativa, um a três ODS
+e resumo final entre 1.000 e 2.000 caracteres.</li>
+</ul>
+<p>O roteiro prevê postagem de <strong>um PDF de evidências</strong> no
+Trabalho Final, com links para materiais grandes. Nomear conforme o
+padrão de RU e primeiro nome indicado no roteiro e verificar o limite e
+a data na tela atual do AVA.</p>
+<h2 id="13-cronograma-proposto">13. Cronograma proposto</h2>
+<p>Estimativa sequencial de <strong>39 dias de trabalho</strong>,
+ajustável à data real do AVA. As durações viram registro de execução
+apenas depois que cada tarefa acontecer.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Nº</th>
+<th>Tarefa</th>
+<th style="text-align: right;">Duração estimada</th>
+<th>Marco</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>Recrutar público local e confirmar aplicação remota com tutoria</td>
+<td style="text-align: right;">2 dias</td>
+<td>Participantes e resposta/registro da dúvida</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>Entrevistar usuários e validar problema</td>
+<td style="text-align: right;">2 dias</td>
+<td>Requisitos revisados</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td>Desenhar telas, regras e modelo de dados</td>
+<td style="text-align: right;">3 dias</td>
+<td>Protótipo e esquema inicial</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>Preparar hospedagem, domínio, repositório e banco</td>
+<td style="text-align: right;">3 dias</td>
+<td>Ambiente de teste</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td>Implementar usuários, perfis e moderação</td>
+<td style="text-align: right;">4 dias</td>
+<td>Cadastro funcional</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td>Implementar busca, disponibilidade, oportunidades e contato</td>
+<td style="text-align: right;">8 dias</td>
+<td>Fluxos completos</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>Testar segurança, uso no celular e acessibilidade; corrigir</td>
+<td style="text-align: right;">3 dias</td>
+<td>Registro de testes</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td>Publicar versão piloto e conferir backup/HTTPS</td>
+<td style="text-align: right;">2 dias</td>
+<td>Site acessível</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td>Preparar apresentação, convites e coleta de retorno</td>
+<td style="text-align: right;">2 dias</td>
+<td>Materiais prontos</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td>Realizar reunião online e acompanhar uso local</td>
+<td style="text-align: right;">4 dias</td>
+<td>Aplicação real documentada</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td>Analisar feedback e fazer ajustes viáveis</td>
+<td style="text-align: right;">3 dias</td>
+<td>Resultados e mudanças</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td>Gravar vídeo individual e concluir PDF/AVA</td>
+<td style="text-align: right;">3 dias</td>
+<td>Pacote final revisado</td>
+</tr>
+</tbody>
+</table>
+<h2 id="14-riscos-e-decisões-pendentes">14. Riscos e decisões
+pendentes</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Ponto</th>
+<th>Consequência</th>
+<th>Ação antes de avançar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aplicação integralmente online</td>
+<td>O roteiro contém referência à presencialidade, embora aceite provas
+remotas.</td>
+<td>Solicitar orientação escrita pelo Canal de Tutoria; se necessário,
+ajustar a ação mantendo site e apresentação digital.</td>
+</tr>
+<tr class="even">
+<td>Prazo real no AVA ainda não informado</td>
+<td>O cronograma pode não caber.</td>
+<td>Conferir data e reduzir funcionalidades P1, nunca eliminar uso real
+ou provas obrigatórias.</td>
+</tr>
+<tr class="odd">
+<td>Hospedagem e DNS de <code>tinir.com.br</code> não verificados</td>
+<td>Publicação pode atrasar.</td>
+<td>Levantar provedor, acesso ao domínio, suporte a Python/PostgreSQL,
+backup e certificado.</td>
+</tr>
+<tr class="even">
+<td>Código produzido com IA pode parecer funcional sem cobrir permissões
+e erros</td>
+<td>Falhas de dados ou exposição de contas.</td>
+<td>Revisar cada tarefa pelos critérios de aceite, testar autenticação e
+autorização antes do piloto.</td>
+</tr>
+<tr class="odd">
+<td>Baixa adesão de usuários locais</td>
+<td>Pouco retorno e evidência fraca.</td>
+<td>Convidar participantes cedo, oferecer apoio no cadastro e registrar
+participação efetiva.</td>
+</tr>
+<tr class="even">
+<td>Exposição de telefone, gravação e logs</td>
+<td>Dano à privacidade e perda de confiança.</td>
+<td>Separar consentimentos, moderar conteúdo e restringir provas
+identificadas.</td>
+</tr>
+<tr class="odd">
+<td>Escopo amplo da Atividade I</td>
+<td>Atraso da versão aplicável.</td>
+<td>Concluir P0; tratar mapa e expansão como evolução declarada.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="15-critério-de-conclusão-do-produto-e-da-atividade">15. Critério
+de conclusão do produto e da atividade</h2>
+<p>O <strong>piloto do produto</strong> está concluído quando os fluxos
+principais podem ser usados em <code>tinir.com.br</code>, há moderação,
+acessos identificáveis e pelo menos uma rodada documentada de teste com
+pessoas reais de Ariquemes. O número de participantes e os resultados
+serão preenchidos somente após a ação.</p>
+<p>A <strong>entrega acadêmica</strong> está pronta quando há, além do
+site, vídeo pessoal dentro do limite, código acessível ao avaliador,
+prova da aplicação escolhida, cronograma realizado, análise de feedback
+e PDF do modelo retificado com links funcionais. O relatório deve
+diferenciar fatos comprovados, dificuldades e funcionalidades
+futuras.</p>
+<h2 id="16-referências-técnicas-consultadas">16. Referências técnicas
+consultadas</h2>
+<ul>
+<li><a
+href="https://docs.djangoproject.com/en/6.0/topics/auth/default/">Django
+— autenticação e permissões</a> e <a
+href="https://docs.djangoproject.com/en/6.0/topics/auth/customizing/">modelo
+de usuário personalizado</a>.</li>
+<li><a
+href="https://docs.djangoproject.com/en/6.0/ref/contrib/admin/">Django —
+painel administrativo</a> e <a
+href="https://docs.djangoproject.com/en/6.0/howto/deployment/">implantação</a>.</li>
+<li><a href="https://render.com/docs/deploy-django">Render — implantação
+de Django com PostgreSQL</a>.</li>
+<li><a href="https://www.w3.org/WAI/WCAG22/quickref/">W3C — referência
+rápida da WCAG 2.2</a>.</li>
+<li><a
+href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP
+— armazenamento de senhas</a> e <a
+href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">gestão
+de sessão</a>.</li>
+</ul>
+<p><strong>Bases acadêmicas fornecidas:</strong> “Atividades
+Extensionistas - Trabalho Final.pdf” (Atividade I), “Roteiro da
+Atividade Extensionista II CST.pdf” e
+“RETIFICADO_Atividade_Extensionista_II_Evidencias.docx”. Havendo
+orientação posterior da tutoria ou alteração no AVA, atualizar este PRD
+e o plano de evidências.</p>
+</main></html>

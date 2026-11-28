@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tinir aproxima diaristas e clientes de Ariquemes, com contato direto e sem comissão.">
+  <title>{% block title %}Tinir — Deixe tudo tinindo de bom!!!{% endblock %}</title>
+  <meta name="theme-color" content="#c73822">
+  <link rel="icon" href="{% static 'market/brand/favicon.png' %}" type="image/png">
+  <link rel="apple-touch-icon" href="{% static 'market/brand/apple-touch-icon.png' %}">
+  <link rel="stylesheet" href="{% static 'market/site.css' %}">
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{% url 'home' %}" aria-label="Tinir, página inicial">
+        <span class="brand-logo"><img src="{% static 'market/brand/logo-claro.webp' %}" alt="Tinir" width="836" height="470"></span>
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="{% url 'profiles' %}">Encontrar diarista</a>
+        <a href="{% url 'help' %}">Como funciona</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}">Minha área</a>
+          <form class="inline-form" action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="nav-logout" type="submit">Sair</button></form>
+        {% else %}
+          <a href="{% url 'login' %}">Entrar</a>
+          <a class="button button-small button-dark" href="{% url 'register' %}">Criar conta</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  {% if messages %}<div class="shell flash" role="status">{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}</div>{% endif %}
+  <main id="conteudo">{% block content %}{% endblock %}</main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div><a class="brand footer-brand" href="{% url 'home' %}" aria-label="Tinir, página inicial"><span class="brand-logo"><img src="{% static 'market/brand/logo-escuro.webp' %}" alt="Tinir" width="836" height="470" loading="lazy"></span></a><p class="footer-slogan">Deixe tudo tinindo de bom!!!</p><p>Gente de Ariquemes, mais perto de boas oportunidades.</p></div>
+      <div><a href="{% url 'help' %}">Ajuda</a><a href="{% url 'privacy' %}">Privacidade</a>{% if user.is_authenticated %}<a href="{% url 'privacy_request' %}">Meus dados</a>{% endif %}</div>
+    </div>
+    <p class="shell footer-note">Projeto piloto gratuito · O Tinir aproxima pessoas; combinações e pagamentos são feitos diretamente entre elas.</p>
+  </footer>
+</body>
+</html>
+

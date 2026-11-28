@@ -1,0 +1,4 @@
+{% extends 'market/base.html' %}
+{% block title %}{{ title }} · Tinir{% endblock %}
+{% block content %}<section class="form-wrap shell"><div class="form-card form-wide"><a class="back-link" href="{% url 'dashboard' %}">← Minha área</a><span class="section-kicker">TINIR · ARIQUEMES</span><h1>{{ title }}</h1>{% if hint %}<p>{{ hint }}</p>{% endif %}<form method="post" novalidate>{% csrf_token %}{% include 'market/form_fields.html' %}<button class="button button-primary full" type="submit">Salvar</button></form></div></section>{% endblock %}
+

@@ -1,0 +1,103 @@
+import re
+
+from django import forms
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.utils import timezone
+
+from .models import Neighborhood, Opportunity, PrivacyRequest, ProfessionalProfile, Service, User, normalize_phone
+
+
+class RegisterForm(UserCreationForm):
+    phone = forms.CharField(label="Celular com DDD", max_length=20)
+    role = forms.ChoiceField(
+        label="Quero usar o Tinir como",
+        choices=[(User.Role.PROFESSIONAL, "Diarista"), (User.Role.CLIENT, "Cliente")],
+    )
+    accepted_privacy = forms.BooleanField(
+        label="Li como meus dados serão usados no piloto",
+        error_messages={"required": "Leia e aceite as informações de privacidade para continuar."},
+    )
+
+    class Meta:
+        model = User
+        fields = ["full_name", "phone", "role", "password1", "password2"]
+        labels = {"full_name": "Nome completo", "phone": "Celular com DDD", "role": "Quero usar o Tinir como"}
+
+    def clean_phone(self):
+        value = normalize_phone(self.cleaned_data["phone"])
+        if User.objects.filter(phone=value).exists():
+            raise forms.ValidationError("Este telefone já tem cadastro.")
+        return value
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.accepted_privacy_at = timezone.now()
+        user.city = "Ariquemes"
+        if commit:
+            user.save()
+        return user
+
+
+class PhoneAuthenticationForm(AuthenticationForm):
+    username = forms.CharField(label="Celular com DDD")
+
+    def clean_username(self):
+        try:
+            return normalize_phone(self.cleaned_data["username"])
+        except forms.ValidationError:
+            raise forms.ValidationError("Informe um telefone brasileiro com DDD.")
+
+
+class ProfileForm(forms.ModelForm):
+    services = forms.ModelMultipleChoiceField(
+        queryset=Service.objects.filter(active=True),
+        widget=forms.CheckboxSelectMultiple,
+        label="Tipos de serviço",
+    )
+    neighborhoods = forms.ModelMultipleChoiceField(
+        queryset=Neighborhood.objects.filter(active=True),
+        widget=forms.CheckboxSelectMultiple,
+        label="Bairros onde atende",
+    )
+
+    class Meta:
+        model = ProfessionalProfile
+        fields = ["display_name", "description", "services", "neighborhoods", "availability", "publish_phone"]
+        labels = {
+            "display_name": "Nome para exibir",
+            "description": "Conte sobre seu trabalho",
+            "availability": "Dias e turnos em que costuma atender",
+            "publish_phone": "Autorizo que meu WhatsApp seja acessível pelo botão de contato",
+        }
+        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+
+
+class OpportunityForm(forms.ModelForm):
+    service = forms.ModelChoiceField(queryset=Service.objects.filter(active=True), label="Serviço")
+    neighborhood = forms.ModelChoiceField(queryset=Neighborhood.objects.filter(active=True), label="Bairro do serviço")
+    allow_contact = forms.BooleanField(label="Autorizo que diaristas cadastradas entrem em contato pelo WhatsApp")
+
+    class Meta:
+        model = Opportunity
+        fields = ["service", "neighborhood", "period", "description", "allow_contact"]
+        labels = {
+            "period": "Quando precisa", "description": "O que precisa ser feito",
+            "allow_contact": "Autorizo que diaristas cadastradas entrem em contato pelo WhatsApp",
+        }
+        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+
+    def clean_description(self):
+        value = self.cleaned_data["description"].strip()
+        # Endereço e contato direto devem ser combinados depois, em canal privado.
+        if re.search(r"\b(?:rua|avenida|av\.|n[º°o]\s*\d+|whats(?:app)?\s*\d|\d{2}\s?9?\d{4}[-\s]?\d{4})\b", value, re.I):
+            raise forms.ValidationError("Não inclua endereço completo ou telefone; combine esses dados em particular.")
+        return value
+
+
+class PrivacyRequestForm(forms.ModelForm):
+    class Meta:
+        model = PrivacyRequest
+        fields = ["kind", "detail"]
+        labels = {"kind": "O que você precisa?", "detail": "Explique, se desejar"}
+        widgets = {"detail": forms.Textarea(attrs={"rows": 3})}
+

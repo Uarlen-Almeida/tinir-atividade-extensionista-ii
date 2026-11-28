@@ -1,0 +1,109 @@
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from .models import Neighborhood, Opportunity, ProfessionalProfile, Service, UsageEvent
+
+
+User = get_user_model()
+
+
+class MarketplaceFlowsTests(TestCase):
+    def setUp(self):
+        self.service = Service.objects.create(name="Faxina residencial")
+        self.area = Neighborhood.objects.create(name="Setor 09")
+        self.pro = User.objects.create_user(phone="(69) 99999-0001", password="TesteSeguro123!", full_name="Profissional Teste", role=User.Role.PROFESSIONAL)
+        self.client_user = User.objects.create_user(phone="(69) 99999-0002", password="TesteSeguro123!", full_name="Cliente Teste", role=User.Role.CLIENT)
+        self.other_client = User.objects.create_user(phone="(69) 99999-0003", password="TesteSeguro123!", full_name="Outro Cliente", role=User.Role.CLIENT)
+        self.profile = ProfessionalProfile.objects.create(user=self.pro, display_name="Profissional Teste", publish_phone=True)
+        self.profile.services.add(self.service)
+        self.profile.neighborhoods.add(self.area)
+
+    def test_profile_is_public_only_after_approval(self):
+        listing = self.client.get(reverse("profiles"))
+        self.assertNotContains(listing, "Profissional Teste")
+        self.assertEqual(self.client.get(reverse("profile_detail", args=[self.profile.pk])).status_code, 404)
+        self.profile.status = ProfessionalProfile.Status.APPROVED
+        self.profile.save()
+        self.assertContains(self.client.get(reverse("profiles") + f"?service={self.service.pk}&neighborhood={self.area.pk}"), "Profissional Teste")
+        wrong_area = Neighborhood.objects.create(name="Outro bairro")
+        self.assertNotContains(self.client.get(reverse("profiles") + f"?neighborhood={wrong_area.pk}"), "Profissional Teste")
+
+    def test_contact_requires_profile_consent_and_records_authenticated_click(self):
+        self.profile.status = ProfessionalProfile.Status.APPROVED
+        self.profile.save()
+        self.client.force_login(self.client_user)
+        response = self.client.get(reverse("professional_contact", args=[self.profile.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith("https://wa.me/5569999990001?text="))
+        self.assertTrue(UsageEvent.objects.filter(user=self.client_user, action="contato_whatsapp_clicado").exists())
+        self.profile.publish_phone = False
+        self.profile.save()
+        self.assertEqual(self.client.get(reverse("professional_contact", args=[self.profile.pk])).status_code, 404)
+
+    def test_opportunity_stays_pending_and_other_client_cannot_edit_or_close(self):
+        self.client.force_login(self.client_user)
+        response = self.client.post(reverse("opportunity_create"), {
+            "service": self.service.pk, "neighborhood": self.area.pk,
+            "period": "Próxima semana", "description": "Limpeza de escritório",
+            "allow_contact": "on",
+        })
+        self.assertEqual(response.status_code, 302)
+        item = Opportunity.objects.get()
+        self.assertEqual(item.status, Opportunity.Status.PENDING)
+        self.client.force_login(self.other_client)
+        self.assertEqual(self.client.get(reverse("opportunity_edit", args=[item.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("opportunity_close", args=[item.pk])).status_code, 404)
+        self.assertEqual(Opportunity.objects.get(pk=item.pk).status, Opportunity.Status.PENDING)
+
+    def test_only_approved_professional_can_contact_opportunity(self):
+        item = Opportunity.objects.create(
+            client=self.client_user, service=self.service, neighborhood=self.area,
+            period="Terça", description="Faxina comum", status=Opportunity.Status.APPROVED,
+            allow_contact=True,
+        )
+        self.client.force_login(self.pro)
+        self.assertEqual(self.client.get(reverse("opportunity_contact", args=[item.pk])).status_code, 403)
+        self.profile.status = ProfessionalProfile.Status.APPROVED
+        self.profile.save()
+        response = self.client.get(reverse("opportunity_contact", args=[item.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith("https://wa.me/5569999990002?text="))
+
+    def test_registration_records_real_user_login_with_name_and_time(self):
+        response = self.client.post(reverse("register"), {
+            "full_name": "Participante de Teste", "phone": "(69) 99999-0004", "role": User.Role.CLIENT,
+            "password1": "SenhaComplexa123!", "password2": "SenhaComplexa123!", "accepted_privacy": "on",
+        })
+        self.assertEqual(response.status_code, 302)
+        user = User.objects.get(phone="+5569999990004")
+        self.assertEqual(user.full_name, "Participante de Teste")
+        self.assertIsNotNone(user.accepted_privacy_at)
+        self.assertTrue(UsageEvent.objects.filter(user=user, action="login", occurred_at__isnull=False).exists())
+
+    def test_registration_cannot_choose_admin_role(self):
+        response = self.client.post(reverse("register"), {
+            "full_name": "Pessoa Teste", "phone": "(69) 99999-0005", "role": User.Role.ADMIN,
+            "password1": "SenhaComplexa123!", "password2": "SenhaComplexa123!", "accepted_privacy": "on",
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(phone="+5569999990005").exists())
+
+    def test_professional_can_hide_profile_immediately(self):
+        self.profile.status = ProfessionalProfile.Status.APPROVED
+        self.profile.save()
+        self.client.force_login(self.pro)
+        response = self.client.post(reverse("privacy_request"), {"kind": "hide", "detail": "Pausar meu perfil"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.get(reverse("profile_detail", args=[self.profile.pk])).status_code, 404)
+
+    def test_opportunity_description_rejects_full_address(self):
+        self.client.force_login(self.client_user)
+        response = self.client.post(reverse("opportunity_create"), {
+            "service": self.service.pk, "neighborhood": self.area.pk,
+            "period": "Próxima semana", "description": "Rua Exemplo 123, limpeza de escritório",
+            "allow_contact": "on",
+        })
+        self.assertContains(response, "Não inclua endereço completo")
+        self.assertFalse(Opportunity.objects.exists())
+
