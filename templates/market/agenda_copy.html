@@ -1,0 +1,7 @@
+{% extends 'market/base.html' %}
+{% block title %}Repetir disponibilidade · Tinir{% endblock %}
+{% block content %}<section class="shell agenda-shell"><a class="back-link" href="{% url 'my_calendar' %}">← Minha agenda</a><h1>Repetir disponibilidade</h1>
+<p>Confira o que será levado para a próxima semana. Reservas e períodos já preenchidos serão preservados.</p>
+{% if candidates %}<ul class="agenda-copy-list">{% for source, target in candidates %}<li><strong>{{ target|date:'l, d/m'|capfirst }}</strong> · {{ source.get_period_display }} · {{ source.get_state_display }}</li>{% endfor %}</ul>
+<form class="agenda-form" method="post" novalidate>{% csrf_token %}{% include 'market/form_fields.html' %}<button class="button button-primary" type="submit">Confirmar cópia</button></form>
+{% else %}<p class="notice">Não há períodos livres para preencher com esta cópia. Informe a disponibilidade diretamente na agenda.</p>{% endif %}</section>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'market/base.html' %}
+{% block title %}{{ title }} · Tinir{% endblock %}
+{% block content %}<section class="form-wrap shell agenda-shell"><div class="form-card agenda-form">
+<a class="back-link" href="{{ back }}">← Voltar à agenda</a><h1>{{ title }}</h1>
+{% if profile %}<p><strong>Profissional: {{ profile.display_name }}</strong></p>{% endif %}
+{% if hint %}<p>{{ hint }}</p>{% endif %}
+<form method="post" novalidate>{% csrf_token %}{% include 'market/form_fields.html' %}<button class="button button-primary full" type="submit">{{ submit }}</button></form>
+<p class="small-note">Se houver falha de conexão, seus dados continuam neste formulário. Só considere o envio concluído após ver a confirmação do Tinir.</p>
+</div></section>{% endblock %}

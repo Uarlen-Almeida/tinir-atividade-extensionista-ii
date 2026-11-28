@@ -1,0 +1,39 @@
+name: tinir_agenda_tests
+services:
+  dbtest:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tinir_test
+      POSTGRES_USER: tinir_test
+      POSTGRES_PASSWORD: isolated-test-only
+    tmpfs:
+      - /var/lib/postgresql/data:rw,nosuid,size=256m
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U tinir_test -d tinir_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    networks: [tests]
+  tests:
+    build: .
+    command: [python, manage.py, test, --noinput]
+    environment:
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: isolated-test-only-never-use-in-production
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      PGHOST: dbtest
+      PGPORT: "5432"
+      PGDATABASE: tinir_test
+      PGUSER: tinir_test
+      PGPASSWORD: isolated-test-only
+      PGSSLMODE: disable
+      TZ: America/Porto_Velho
+    depends_on:
+      dbtest:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [tests]
+networks:
+  tests:
+    internal: true

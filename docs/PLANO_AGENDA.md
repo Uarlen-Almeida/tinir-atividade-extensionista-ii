@@ -1,7 +1,7 @@
 # Plano de evolução — Agenda online do Tinir
 
 **Data:** 28/11/2026  
-**Estado:** proposta para desenvolvimento; funcionalidade ainda não implementada.  
+**Estado atual:** implementação técnica concluída em 28/11/2026; este documento preserva o plano original. Consulte [uso e operação](AGENDA.md) e [verificação técnica](VERIFICACAO_AGENDA.md). Deploy na VPS e piloto com participantes continuam pendentes.
 **Base analisada:** commit `546467998ed67a2be37fdaccb02125332804646a`.  
 **Objetivo:** ajudar o profissional a organizar seus compromissos e permitir que clientes consultem e solicitem períodos disponíveis, mantendo a conversa direta pelo WhatsApp.
 
@@ -239,7 +239,7 @@ Fotos, depoimentos, nomes e registros de acesso permanecem para coleta real post
 
 Adicionar uma migração de banco com campos opcionais/padrões compatíveis com os perfis existentes. Fazer backup, validar em ambiente de teste e preparar retorno à versão anterior sem apagar dados da agenda. A publicação deve continuar desativada para todos até adesão individual.
 
-A evolução utiliza os contêineres previstos para o Tinir e o proxy/certificado do aaPanel já descritos no repositório. Esta entrega contém somente o planejamento; nenhuma migração, funcionalidade ou implantação foi executada.
+A evolução utiliza os contêineres previstos para o Tinir e o proxy/certificado do aaPanel já descritos no repositório. A elaboração original deste plano não executou implantação. A implementação posterior e sua migração estão descritas em `AGENDA.md`; a execução na VPS é uma etapa separada.
 
 ## Referências técnicas consultadas
 

@@ -1,4 +1,5 @@
 import re
+import uuid
 
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
@@ -104,6 +105,8 @@ class ProfessionalProfile(models.Model):
     services = models.ManyToManyField(Service, blank=True, related_name="professionals")
     neighborhoods = models.ManyToManyField(Neighborhood, blank=True, related_name="professionals")
     availability = models.CharField("disponibilidade", max_length=180, blank=True)
+    agenda_public = models.BooleanField("publicar minha agenda", default=False)
+    agenda_reviewed_at = models.DateTimeField(null=True, blank=True)
     publish_phone = models.BooleanField("autoriza contato pelo WhatsApp", default=False)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     approved_at = models.DateTimeField(null=True, blank=True)
@@ -190,4 +193,88 @@ class PrivacyRequest(models.Model):
     class Meta:
         ordering = ["-created_at"]
         verbose_name = "solicitação de privacidade"
+
+
+class Booking(models.Model):
+    class Period(models.TextChoices):
+        MORNING = "morning", "Período da manhã"
+        AFTERNOON = "afternoon", "Período da tarde"
+        BOTH = "both", "Dia inteiro — manhã e tarde"
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Aguardando confirmação"
+        CONFIRMED = "confirmed", "Reserva confirmada"
+        DECLINED = "declined", "Não aceito pelo profissional"
+        UNAVAILABLE = "unavailable", "Período indisponível"
+        CANCELLED = "cancelled", "Cancelado"
+
+    professional = models.ForeignKey(ProfessionalProfile, on_delete=models.CASCADE, related_name="bookings")
+    client = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="bookings")
+    date = models.DateField("data", db_index=True)
+    period = models.CharField("períodos", max_length=10, choices=Period.choices)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+    manual = models.BooleanField(default=False)
+    service = models.ForeignKey(Service, null=True, blank=True, on_delete=models.PROTECT)
+    neighborhood = models.ForeignKey(Neighborhood, null=True, blank=True, on_delete=models.PROTECT)
+    private_note = models.CharField("referência privada", max_length=160, blank=True)
+    contact_consent_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    request_key = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["date", "period", "pk"]
+        indexes = [models.Index(fields=["professional", "date", "status"], name="booking_agenda_lookup")]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(period__in=["morning", "afternoon", "both"]), name="booking_valid_period"),
+            models.CheckConstraint(condition=models.Q(status__in=["pending", "confirmed", "declined", "unavailable", "cancelled"]), name="booking_valid_status"),
+        ]
+
+    @property
+    def periods(self):
+        return ["morning", "afternoon"] if self.period == self.Period.BOTH else [self.period]
+
+    @property
+    def expired(self):
+        return self.status == self.Status.PENDING and (
+            self.date < timezone.localdate() or self.expires_at is None or self.expires_at <= timezone.now()
+        )
+
+    @property
+    def state_label(self):
+        return "Pedido expirado" if self.expired else self.get_status_display()
+
+    @property
+    def awaiting_response(self):
+        return self.status == self.Status.PENDING and not self.expired
+
+    @property
+    def can_cancel(self):
+        return self.date >= timezone.localdate() and (
+            self.status == self.Status.CONFIRMED or self.awaiting_response
+        )
+
+    def __str__(self):
+        return f"Agendamento {self.pk} — {self.date} — {self.get_period_display()}"
+
+
+class AvailabilitySlot(models.Model):
+    class State(models.TextChoices):
+        AVAILABLE = "available", "Disponível"
+        BLOCKED = "blocked", "Não posso atender"
+
+    professional = models.ForeignKey(ProfessionalProfile, on_delete=models.CASCADE, related_name="agenda_slots")
+    date = models.DateField(db_index=True)
+    period = models.CharField(max_length=10, choices=[(p, label) for p, label in Booking.Period.choices if p != "both"])
+    state = models.CharField(max_length=10, choices=State.choices)
+    booking = models.ForeignKey(Booking, null=True, blank=True, on_delete=models.RESTRICT, related_name="occupied_slots")
+
+    class Meta:
+        ordering = ["date", "period"]
+        constraints = [
+            models.UniqueConstraint(fields=["professional", "date", "period"], name="unique_professional_date_period"),
+            models.CheckConstraint(condition=models.Q(period__in=["morning", "afternoon"]), name="slot_valid_period"),
+            models.CheckConstraint(condition=models.Q(state__in=["available", "blocked"]), name="slot_valid_state"),
+        ]
 

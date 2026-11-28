@@ -8,6 +8,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import OpportunityForm, PhoneAuthenticationForm, PrivacyRequestForm, ProfileForm, RegisterForm
 from .models import Neighborhood, Opportunity, ProfessionalProfile, Service, UsageEvent, User
@@ -64,15 +65,18 @@ def professional_contact(request, pk):
 
 
 def register(request):
+    next_url = request.POST.get("next") or request.GET.get("next", "")
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        next_url = ""
     if request.user.is_authenticated:
-        return redirect("dashboard")
+        return redirect(next_url or "dashboard")
     form = RegisterForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
         messages.success(request, "Cadastro criado. Agora você pode completar seus dados.")
-        return redirect("dashboard")
-    return render(request, "market/register.html", {"form": form})
+        return redirect(next_url or "dashboard")
+    return render(request, "market/register.html", {"form": form, "next": next_url})
 
 
 class TinirLoginView(LoginView):
@@ -103,7 +107,9 @@ def dashboard(request):
             opportunities = Opportunity.objects.filter(
                 status=Opportunity.Status.APPROVED, allow_contact=True, client__is_active=True,
             ).select_related("service", "neighborhood")[:20]
-        return render(request, "market/dashboard_professional.html", {"profile": profile, "opportunities": opportunities})
+        from .services.agenda import valid_pending
+        pending_count = valid_pending().filter(professional=profile).count() if profile else 0
+        return render(request, "market/dashboard_professional.html", {"profile": profile, "opportunities": opportunities, "pending_count": pending_count})
     if request.user.role == User.Role.CLIENT:
         items = Opportunity.objects.filter(client=request.user).select_related("service", "neighborhood")
         return render(request, "market/dashboard_client.html", {"opportunities": items})

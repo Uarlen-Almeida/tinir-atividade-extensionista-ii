@@ -1,0 +1,18 @@
+{% extends 'market/base.html' %}
+{% block title %}Agendamento {{ item.pk }} · Tinir{% endblock %}
+{% block content %}<section class="shell agenda-shell agenda-detail"><a class="back-link" href="{% url 'booking_list' %}">← Meus agendamentos</a>
+<article class="agenda-day"><span class="section-kicker">AGENDAMENTO #{{ item.pk }}</span><h1>{{ item.state_label }}</h1>
+<p class="agenda-date"><strong>{{ item.date|date:'l, d/m/Y'|capfirst }}<br>{{ item.get_period_display }}</strong></p><p>Profissional: {{ item.professional.display_name }}</p>
+{% if is_owner and item.client %}<p>Cliente: {{ item.client.full_name }}</p>{% endif %}
+{% if item.service %}<p>{{ item.service }} · {{ item.neighborhood }}</p>{% endif %}
+{% if is_owner and item.private_note %}<div class="notice"><strong>Sua anotação privada</strong><p>{{ item.private_note }}</p></div>{% endif %}
+{% if item.awaiting_response %}<p class="notice">A solicitação não garante a vaga. Aguarde a confirmação do profissional.</p><p>Responda até {{ item.expires_at|date:'d/m/Y H:i' }} (horário de Ariquemes).</p>
+{% elif item.expired %}<p>O prazo para responder terminou. Converse com o profissional ou envie um novo pedido pela agenda.</p>
+{% elif item.status == 'confirmed' %}<p class="notice">Os períodos estão reservados. Combine horário exato, valor e detalhes pelo WhatsApp.</p>
+{% elif item.status == 'cancelled' %}<p>O agendamento foi cancelado. {% if is_owner %}Os períodos precisam ser revisados na sua agenda antes de voltar a receber pedidos.{% else %}Se o serviço já estava combinado, avise também pelo WhatsApp.{% endif %}</p>{% endif %}
+<div class="agenda-toolbar">{% if whatsapp %}<a class="button button-primary" href="{{ whatsapp }}" rel="nofollow noreferrer">Conversar no WhatsApp</a>{% endif %}<a class="button button-outline" href="{% url 'booking_detail' item.pk %}">Atualizar situação</a></div>
+{% if whatsapp %}<p class="small-note">O WhatsApp abrirá uma mensagem para você revisar e enviar. O Tinir não envia mensagens automaticamente.</p>{% endif %}
+{% if is_owner and item.awaiting_response %}<div class="agenda-decision"><h2>Responder ao pedido</h2><p>Confira a data e os períodos acima. Ao confirmar, eles ficarão ocupados na sua agenda.</p><form method="post" action="{% url 'booking_action' item.pk 'confirm' %}">{% csrf_token %}<button class="button button-dark full" type="submit">Confirmar reserva — {{ item.get_period_display }}</button></form><form method="post" action="{% url 'booking_action' item.pk 'decline' %}">{% csrf_token %}<button class="button button-outline full" type="submit">Não posso atender</button></form></div>{% endif %}
+{% if item.can_cancel %}<details class="agenda-cancel"><summary>Cancelar este agendamento</summary><p>O cancelamento vale para {{ item.get_period_display|lower }} de {{ item.date|date:'d/m/Y' }}. Para remarcar, cancele e faça um novo pedido.</p><form method="post" action="{% url 'booking_action' item.pk 'cancel' %}">{% csrf_token %}{% if is_owner and item.status == 'confirmed' %}<label class="agenda-check"><input type="checkbox" name="release"> Quero disponibilizar esses períodos novamente.</label>{% endif %}<button class="button button-outline" type="submit">Confirmar cancelamento</button></form></details>{% endif %}
+{% if is_owner and item.status == 'cancelled' %}<a class="button button-outline" href="{% url 'availability_edit' %}?date={{ item.date|date:'Y-m-d' }}&amp;period={{ item.period }}">Revisar disponibilidade dos períodos</a>{% endif %}
+</article></section>{% endblock %}

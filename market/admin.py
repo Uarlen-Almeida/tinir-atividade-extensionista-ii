@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .models import (
+    AvailabilitySlot, Booking,
     ModerationLog, Neighborhood, Opportunity, PrivacyRequest,
     ProfessionalProfile, Service, UsageEvent, User,
 )
@@ -40,6 +41,7 @@ class TinirUserAdmin(UserAdmin):
 
 @admin.register(ProfessionalProfile)
 class ProfileAdmin(admin.ModelAdmin):
+    readonly_fields = ("agenda_public", "agenda_reviewed_at")
     list_display = ("display_name", "user", "status", "publish_phone", "updated_at")
     list_filter = ("status", "publish_phone")
     search_fields = ("display_name", "user__full_name", "user__phone")
@@ -139,6 +141,31 @@ class ModerationLogAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Service)
+
+
+class AgendaReadOnlyAdmin(admin.ModelAdmin):
+    """All writes must go through the calendar services, including cancellations."""
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Booking)
+class BookingAdmin(AgendaReadOnlyAdmin):
+    list_display = ("id", "professional", "date", "period", "state_label", "manual")
+    list_filter = ("status", "manual", "date")
+
+
+@admin.register(AvailabilitySlot)
+class SlotAdmin(AgendaReadOnlyAdmin):
+    list_display = ("professional", "date", "period", "state", "booking")
+    list_filter = ("date", "state")
+
 admin.site.register(Neighborhood)
 admin.site.site_header = "Tinir — administração"
 

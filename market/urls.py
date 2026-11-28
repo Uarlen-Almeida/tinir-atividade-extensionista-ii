@@ -1,8 +1,20 @@
 from django.urls import path
 
 from . import views
+from . import agenda_views as agenda
 
 urlpatterns = [
+    path("diaristas/<int:pk>/agenda/", agenda.public_calendar, name="public_calendar"),
+    path("diaristas/<int:pk>/agenda/solicitar/", agenda.booking_request, name="booking_request"),
+    path("minha-agenda/", agenda.my_calendar, name="my_calendar"),
+    path("minha-agenda/disponibilidade/", agenda.availability_edit, name="availability_edit"),
+    path("minha-agenda/configuracoes/", agenda.calendar_settings, name="calendar_settings"),
+    path("minha-agenda/revisar/", agenda.calendar_review, name="calendar_review"),
+    path("minha-agenda/copiar/", agenda.calendar_copy, name="calendar_copy"),
+    path("minha-agenda/registrar/", agenda.booking_manual, name="booking_manual"),
+    path("agendamentos/", agenda.booking_list, name="booking_list"),
+    path("agendamentos/<int:pk>/", agenda.booking_detail, name="booking_detail"),
+    path("agendamentos/<int:pk>/<str:action>/", agenda.booking_action, name="booking_action"),
     path("", views.home, name="home"),
     path("diaristas/", views.profile_list, name="profiles"),
     path("diaristas/<int:pk>/", views.profile_detail, name="profile_detail"),

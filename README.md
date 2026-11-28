@@ -15,7 +15,10 @@ O código foi desenvolvido com apoio de IA. Este repositório reúne a aplicaç�
 - [Instalação com Docker e aaPanel/Apache](docs/DEPLOY_AAPANEL.md)
 - [Prompt pronto para o Codex realizar o deploy](docs/PROMPT_CODEX_DEPLOY.md)
 - [Detalhes funcionais e operação do piloto](docs/OPERACAO.md)
-- [Plano da agenda online — evolução proposta](docs/PLANO_AGENDA.md)
+- [Agenda online: uso e operação](docs/AGENDA.md)
+- [Prompt para o Codex atualizar a VPS com a agenda](docs/PROMPT_CODEX_ATUALIZAR_AGENDA.md)
+- [Verificação técnica da agenda](docs/VERIFICACAO_AGENDA.md)
+- [Plano original da agenda](docs/PLANO_AGENDA.md)
 
 Acesso público de leitura: é possível consultar os arquivos e baixar o projeto sem convite. Alterações no repositório continuam sob controle do proprietário. Não há credenciais administrativas públicas.
 
@@ -31,6 +34,10 @@ Acesso público de leitura: é possível consultar os arquivos e baixar o projet
 | Arquivos estáticos | WhiteNoise |
 
 A versão demonstrada anteriormente no ChatGPT executa Python no navegador e armazena dados localmente. **Este repositório entrega a aplicação Django para execução no servidor**, com banco compartilhado e autenticação normal. Os controles de troca automática entre contas fictícias da demonstração não fazem parte da aplicação de produção.
+
+## Agenda online
+
+Disponibilidade opcional por manhã/tarde, pedidos confirmados pelo profissional, dia inteiro, serviços combinados pelo WhatsApp, cancelamentos e cópia de disponibilidade semanal. A agenda começa privada e não preenchida. A consulta é pública quando habilitada; solicitações exigem conta. Veja [como usar](docs/AGENDA.md). A atualização no servidor usa uma migração aditiva e deve seguir o prompt específico.
 
 ## Executar localmente
 
@@ -66,7 +73,7 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-Os testes verificam aprovação de perfis, permissões de contato, edição de oportunidades, restrição de administradores, registro de login e ocultação de perfis. Usam dados fictícios em banco de teste isolado.
+Os testes verificam aprovação de perfis, permissões de contato, edição de oportunidades, restrição de administradores, registro de login e ocultação de perfis. Usam dados fictícios em banco de teste isolado. A suíte também cobre agenda e conflitos: os testes de concorrência exigem PostgreSQL. O arquivo `compose.test.yaml` oferece um ambiente descartável separado da produção; consulte `docs/AGENDA.md`.
 
 ## Organização
 

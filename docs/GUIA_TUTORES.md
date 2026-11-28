@@ -20,6 +20,19 @@
 9. Use **Meus dados** para solicitar ocultação de um perfil e confirme a retirada imediata da busca.
 10. Execute `python manage.py test` para os cenários de permissão e consentimento.
 
+## Roteiro da agenda online
+
+1. Com uma conta de profissional e perfil aprovado, abra Minha área → Minha agenda.
+2. Informe manhã e tarde disponíveis para amanhã e ative a publicação em Configurações.
+3. Em janela anônima, consulte a disponibilidade; confirme que os dados de clientes não aparecem.
+4. Entre com uma conta fictícia de cliente e solicite dia inteiro. O pedido deve ficar aguardando confirmação.
+5. Volte ao profissional, confirme e verifique os dois períodos ocupados.
+6. Cancele pela conta do cliente. O profissional deve revisar a disponibilidade antes de liberar os períodos.
+7. Registre um serviço combinado diretamente e teste copiar a disponibilidade semanal sem duplicar reservas.
+8. Rode a suíte com PostgreSQL para executar também os testes simultâneos. Veja `AGENDA.md` e `VERIFICACAO_AGENDA.md`.
+
+Esses cenários usam dados fictícios em ambiente de avaliação. Não envie mensagens aos telefones de teste.
+
 ## Materiais de apresentação
 
 Os arquivos HTML podem ser lidos pelo código no GitHub. Para visualizar os slides localmente, na raiz do repositório execute `python -m http.server 8080` e abra `http://127.0.0.1:8080/docs/apresentacao/`. Isso serve apenas os documentos; execute o Django em uma segunda janela para testar os fluxos. Não exponha esse servidor de arquivos à internet.
