@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="{% static 'market/brand/apple-touch-icon.png' %}">
   <link rel="stylesheet" href="{% static 'market/site.css' %}">
   <link rel="stylesheet" href="{% static 'market/agenda.css' %}">
+  <link rel="stylesheet" href="{% static 'market/safety.css' %}">
 {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -23,6 +24,7 @@
       <nav aria-label="Navegação principal">
         <a href="{% url 'profiles' %}">Encontrar diarista</a>
         <a href="{% url 'help' %}">Como funciona</a>
+        <a href="{% url 'safety' %}"{% if request.resolver_match.url_name == 'safety' %} aria-current="page"{% endif %}>Cuidados</a>
         {% if user.is_authenticated %}
           {% if chat_enabled %}<a href="{% url 'chat_inbox' %}">Conversas{% if chat_unread %} <span class="nav-count">{{ chat_unread }}</span>{% endif %}</a>{% endif %}
           <a href="{% url 'dashboard' %}">Minha área</a>
@@ -39,7 +41,7 @@
   <footer class="site-footer">
     <div class="shell footer-inner">
       <div><a class="brand footer-brand" href="{% url 'home' %}" aria-label="Tinir, página inicial"><span class="brand-logo"><img src="{% static 'market/brand/logo-escuro.webp' %}" alt="Tinir" width="836" height="470" loading="lazy"></span></a><p class="footer-slogan">Deixe tudo tinindo de bom!!!</p><p>Gente de Ariquemes, mais perto de boas oportunidades.</p></div>
-      <div><a href="{% url 'help' %}">Ajuda</a><a href="{% url 'privacy' %}">Privacidade</a>{% if user.is_authenticated %}<a href="{% url 'privacy_request' %}">Meus dados</a>{% endif %}</div>
+      <div><a href="{% url 'help' %}">Ajuda</a><a href="{% url 'safety' %}">Cuidados e segurança</a><a href="{% url 'privacy' %}">Privacidade</a>{% if user.is_authenticated %}<a href="{% url 'privacy_request' %}">Meus dados</a>{% endif %}</div>
     </div>
     <p class="shell footer-note">Projeto piloto gratuito · O Tinir aproxima pessoas; combinações e pagamentos são feitos diretamente entre elas.</p>
   </footer>

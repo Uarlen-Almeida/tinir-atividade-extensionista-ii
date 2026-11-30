@@ -224,6 +224,10 @@ def help_page(request):
     return render(request, "market/help.html")
 
 
+def safety_page(request):
+    return render(request, "market/safety.html")
+
+
 def privacy_page(request):
     return render(request, "market/privacy.html")
 

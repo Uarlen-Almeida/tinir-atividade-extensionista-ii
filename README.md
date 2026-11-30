@@ -22,6 +22,8 @@ O código foi desenvolvido com apoio de IA. Este repositório reúne a aplicaç�
 - [Chat privado: uso, validação e operação](docs/CHAT.md)
 - [Prompt para atualizar o chat na VPS](docs/PROMPT_CODEX_ATUALIZAR_CHAT.md)
 - [Verificação técnica do chat](docs/VERIFICACAO_CHAT.md)
+- [Cuidados para clientes e profissionais](docs/CUIDADOS.md)
+- [Prompt para publicar a seção de cuidados na VPS](docs/PROMPT_CODEX_ATUALIZAR_CUIDADOS.md)
 
 Acesso público de leitura: é possível consultar os arquivos e baixar o projeto sem convite. Alterações no repositório continuam sob controle do proprietário. Não há credenciais administrativas públicas.
 
@@ -47,6 +49,10 @@ Disponibilidade opcional por manhã/tarde, pedidos confirmados pelo profissional
 Conversas de texto entre participantes confirmados pela organização, convites com aceite, histórico da agenda, telefone opcional, bloqueio e denúncia. Responsivo, com mensagens próprias à direita e recebidas à esquerda. Não exige serviços adicionais.
 
 Por padrão, `TINIR_CHAT_ENABLED=0`. Para avaliação local, configure `TINIR_CHAT_ENABLED=1` no ambiente, reinicie a aplicação e valide manualmente as duas contas fictícias no admin. Em produção, siga o prompt específico, que inclui retenção diária e verificação do responsável. Não publique credenciais de teste. Veja [CHAT.md](docs/CHAT.md).
+
+## Cuidados e segurança
+
+Página pública em `/cuidados/`, acessível sem cadastro e mesmo com o chat pausado. Traz orientações para clientes e profissionais sobre pagamentos, privacidade, primeira visita, condições de trabalho e denúncia. Há acesso pelo menu, rodapé, início, ajuda, perfil, agendamento e chat. Não coleta dados nem exige aceite obrigatório. Veja [escopo e referências](docs/CUIDADOS.md).
 
 ## Executar localmente
 

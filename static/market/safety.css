@@ -1,0 +1,54 @@
+/* Public, readable guidance. Works without JavaScript or an active chat. */
+.site-header nav a[aria-current="page"]{color:#a72c19;text-decoration:underline;text-underline-offset:6px}
+.safety-hero{background:#fff1e4;border-bottom:1px solid var(--line);padding:64px 0}
+.safety-hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:64px;align-items:center}
+.safety-hero h1{font-size:clamp(2.3rem,4.2vw,3.8rem);max-width:620px;margin:16px 0 22px}
+.safety-hero p{font-size:1.125rem;color:#655145;max-width:540px}
+.safety-jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.safety-jump a{display:flex;align-items:center;min-height:44px;padding:9px 13px;border:1px solid #d8bba6;border-radius:8px;font-size:.875rem;font-weight:700;text-decoration:none;background:#fffaf5}
+.safety-jump a:hover{background:white;text-decoration:underline}
+.safety-essentials{background:#fff;border:1px solid #dfc7b6;border-radius:20px;padding:30px}
+.safety-essentials h2{font-size:1.35rem;margin:0 0 22px}
+.safety-essentials ul{list-style:none;padding:0;margin:0;display:grid;gap:20px}
+.safety-essentials li{border-left:3px solid #c73822;padding-left:16px}
+.safety-essentials strong,.safety-essentials span{display:block}
+.safety-essentials span{margin-top:4px;color:#655145}
+.safety-content{padding-block:54px 72px;overflow-wrap:anywhere}
+.safety-section{margin-bottom:48px;scroll-margin-top:24px}
+.safety-section h2,.safety-audiences h2{font-size:clamp(1.65rem,2.6vw,2.2rem);margin:12px 0 24px;letter-spacing:-.035em}
+.safety-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.safety-card{background:white;border:1px solid var(--line);border-radius:16px;padding:30px;scroll-margin-top:24px;min-width:0}
+.safety-card h3,.safety-help h3{font-size:1.2rem;line-height:1.35;margin-bottom:14px}
+.safety-card p,.safety-list li,.safety-help p{color:#62544b}
+.safety-card p:last-child{margin-bottom:0}
+.safety-list{padding-left:22px;margin:0;display:grid;gap:16px}
+.safety-list strong{color:var(--ink)}
+.safety-list li::marker{color:#ab3823}
+.safety-money{padding:34px;background:#fff3df;border:1px solid #e7cba4;border-radius:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:38px}
+.safety-money h2{margin-bottom:16px}
+.safety-money p{margin-bottom:0;color:#62544b}
+.safety-audiences{margin-bottom:48px}
+.safety-privacy{max-width:840px;padding:12px 0}
+.safety-privacy .text-link{display:inline-block;margin-top:22px;text-decoration:underline;text-underline-offset:4px}
+.safety-help{padding:34px;background:#f1f6f2;border:1px solid #c5d7c9;border-radius:16px}
+.safety-help .section-kicker{color:#375d43}
+.safety-emergency{background:white;border:1px solid #b5cbbb;border-radius:10px;padding:18px 20px;margin:16px 0 0;color:var(--ink)!important}
+.safety-emergency strong{display:block;margin-bottom:5px}
+.safety-emergency a{font-weight:800;text-underline-offset:3px}
+.safety-sources{border-top:1px solid var(--line);padding-top:28px;max-width:840px;color:#62544b;font-size:.875rem}
+.safety-sources h2{font-size:1.1rem;color:var(--ink)}
+.safety-sources ul{padding-left:20px;display:grid;gap:10px}
+.safety-sources a{text-underline-offset:3px}
+.safety-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.safety-home h2{font-size:clamp(1.8rem,3vw,2.6rem);margin:12px 0 18px}
+.safety-home p{color:#655145;max-width:540px}
+.safety-home ul{margin:0;background:white;border:1px solid var(--line);border-radius:16px;padding:28px 28px 28px 48px;display:grid;gap:16px}
+.safety-home li::marker{color:#ab3823}
+.safety-reminder{margin:20px 0;padding:16px 18px;background:#fff8ec;border:1px solid #e5cfae;border-radius:10px;font-size:.875rem;line-height:1.6;overflow-wrap:anywhere}
+.safety-reminder strong{color:#553c2a;font-size:1rem}
+.safety-reminder p{margin:6px 0 10px;color:#625044}
+.safety-reminder a{font-weight:700;color:#9e2e1c;text-underline-offset:3px;display:inline-block;padding-block:5px}
+.contact-panel .safety-reminder{margin-bottom:0}
+.chat-safety-link{font-weight:700;color:#9e2e1c}
+@media(max-width:900px){.safety-hero-grid{gap:28px}.safety-money{grid-template-columns:1fr;gap:24px}}
+@media(max-width:680px){.safety-hero{padding:36px 0}.safety-hero-grid,.safety-grid,.safety-home{grid-template-columns:1fr;gap:22px}.safety-hero h1{font-size:2.4rem}.safety-hero p{font-size:1rem}.safety-essentials,.safety-card,.safety-money,.safety-help{padding:24px 20px}.safety-content{padding-block:34px 48px}.safety-section,.safety-audiences{margin-bottom:32px}.safety-list{gap:18px}.safety-home ul{padding:24px 24px 24px 42px}.safety-reminder{padding:14px}.safety-emergency{padding:16px}.safety-jump a{flex-grow:1;justify-content:center}}

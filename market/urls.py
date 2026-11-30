@@ -32,6 +32,7 @@ urlpatterns = [
     path("oportunidades/<int:pk>/contato/", views.opportunity_contact, name="opportunity_contact"),
     path("meus-dados/", views.privacy_request, name="privacy_request"),
     path("ajuda/", views.help_page, name="help"),
+    path("cuidados/", views.safety_page, name="safety"),
     path("privacidade/", views.privacy_page, name="privacy"),
 ]
 
