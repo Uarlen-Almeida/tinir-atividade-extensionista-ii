@@ -18,8 +18,10 @@ from .models import (
 
 @admin.register(User)
 class TinirUserAdmin(UserAdmin):
+    change_list_template = "admin/market/user/change_list.html"
     ordering = ("phone",)
-    list_display = ("phone", "full_name", "role", "is_active", "is_staff", "pilot_verified_at", "participant_tools")
+    list_display = ("phone", "full_name", "role", "is_active", "is_staff", "participant_status", "participant_tools")
+    list_filter = ("role", "is_active", "is_staff", "is_superuser", "groups")
     search_fields = ("phone", "full_name")
     readonly_fields = ("contact_verified_at", "pilot_verified_at", "pilot_verified_by", "verification_method", "participant_tools")
     fieldsets = (
@@ -40,8 +42,16 @@ class TinirUserAdmin(UserAdmin):
     def participant_tools(self, obj):
         if not obj or not obj.pk:
             return "Salve a conta primeiro."
+        if obj.role not in (User.Role.CLIENT, User.Role.PROFESSIONAL):
+            return "Conta administrativa: validação de participante não se aplica."
         return format_html('<a href="{}">Validar participante</a> · <a href="{}">Revogar validação</a>',
                            reverse("admin:market_user_validate", args=[obj.pk]), reverse("admin:market_user_revoke", args=[obj.pk]))
+
+    @admin.display(description="Participação no piloto")
+    def participant_status(self, obj):
+        if obj.role not in (User.Role.CLIENT, User.Role.PROFESSIONAL):
+            return "Não se aplica"
+        return "Confirmada" if obj.pilot_ready else "Pendente"
 
     def validate_view(self, request, user_id):
         return self.verification_view(request, user_id, False)
@@ -55,6 +65,25 @@ class TinirUserAdmin(UserAdmin):
         if not request.user.has_perm("market.validate_participant"):
             raise PermissionDenied
         participant = get_object_or_404(User, pk=user_id)
+        profile = ProfessionalProfile.objects.filter(user=participant).first()
+        profile_admin = self.admin_site._registry.get(ProfessionalProfile)
+        context = {
+            **self.admin_site.each_context(request),
+            "participant": participant,
+            "title": "Revogar validação" if revoke else "Validar participante",
+            "submit": "Revogar validação" if revoke else "Registrar validação",
+            "profile": profile,
+            "can_view_profile": bool(profile and profile_admin and profile_admin.has_view_or_change_permission(request, profile)),
+            "can_list_users": self.has_view_or_change_permission(request),
+        }
+        # Keep the service authorization in place; explain invalid targets before
+        # showing a form that the service would refuse on submission.
+        if participant.role not in (User.Role.CLIENT, User.Role.PROFESSIONAL):
+            context["blocked_reason"] = "Esta é uma conta administrativa. A validação do piloto se aplica somente a clientes e profissionais. Selecione a conta da pessoa que deseja validar."
+        elif participant.pk == request.user.pk:
+            context["blocked_reason"] = "Você não pode validar ou revogar a validação da própria conta. Peça a outra pessoa autorizada da organização para realizar essa revisão."
+        if "blocked_reason" in context:
+            return render(request, "admin/messaging/verify.html", context, status=403)
         form = (RevokeForm if revoke else VerificationForm)(request.POST or None)
         if request.method == "POST" and form.is_valid():
             try:
@@ -63,13 +92,15 @@ class TinirUserAdmin(UserAdmin):
                 form.add_error(None, error)
             else:
                 self.message_user(request, "Validação atualizada. A ação foi registrada na auditoria.")
+                if profile and profile.status == ProfessionalProfile.Status.PENDING:
+                    self.message_user(request, "O perfil profissional continua em análise. Para liberar sua publicação, revise-o em Perfis profissionais.", level="warning")
                 return redirect("admin:market_user_changelist")
-        return render(request, "admin/messaging/verify.html", {**self.admin_site.each_context(request), "form": form,
-                      "participant": participant, "title": "Revogar validação" if revoke else "Validar participante",
-                      "submit": "Revogar validação" if revoke else "Registrar validação"})
+        return render(request, "admin/messaging/verify.html", {**context, "form": form})
 
-    @admin.action(description="Gerar link temporário para redefinir senha (após confirmar identidade)")
+    @admin.action(description="Gerar link temporário para redefinir senha (após confirmar identidade)", permissions=["change"])
     def issue_reset_link(self, request, queryset):
+        if not self.has_change_permission(request):
+            raise PermissionDenied
         if queryset.count() != 1:
             self.message_user(request, "Selecione uma única conta por vez.", level="error")
             return
@@ -89,16 +120,20 @@ class ProfileAdmin(admin.ModelAdmin):
     filter_horizontal = ("services", "neighborhoods")
     actions = ["approve", "hide"]
 
-    @admin.action(description="Aprovar perfis selecionados")
+    @admin.action(description="Aprovar perfis selecionados", permissions=["change"])
     def approve(self, request, queryset):
+        if not self.has_change_permission(request):
+            raise PermissionDenied
         for profile in queryset.select_related("user"):
             profile.status = ProfessionalProfile.Status.APPROVED
             profile.approved_at = timezone.now()
             profile.save(update_fields=["status", "approved_at", "updated_at"])
             ModerationLog.objects.create(admin=request.user, resource_type="profile", resource_id=profile.pk, action="approve")
 
-    @admin.action(description="Ocultar perfis selecionados")
+    @admin.action(description="Ocultar perfis selecionados", permissions=["change"])
     def hide(self, request, queryset):
+        if not self.has_change_permission(request):
+            raise PermissionDenied
         for profile in queryset:
             profile.status = ProfessionalProfile.Status.HIDDEN
             profile.save(update_fields=["status", "updated_at"])

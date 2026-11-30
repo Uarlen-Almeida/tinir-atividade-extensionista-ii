@@ -1,0 +1,11 @@
+<section class="module" aria-labelledby="moderation-help-title">
+  <h2 id="moderation-help-title">O que precisa ser revisado?</h2>
+  <p><strong>Participação no piloto:</strong> em Usuários, selecione a conta do cliente ou profissional e use Validar participante para registrar a confirmação do contato e da participação. Contas administrativas não precisam dessa validação.</p>
+  <p><strong>Perfil profissional em análise:</strong> a edição do perfil pelo prestador exige nova revisão para publicação. Em Perfis profissionais, confira os dados, selecione o perfil e use a ação <strong>Aprovar perfis selecionados</strong>. A validação do participante e a aprovação do perfil são independentes.</p>
+  {% if perms.market.view_professionalprofile or perms.market.change_professionalprofile %}
+    <p><a href="{% url 'admin:market_professionalprofile_changelist' %}?status__exact=pending">Revisar perfis profissionais em análise</a></p>
+    {% if not perms.market.change_professionalprofile %}<p>Seu acesso permite consultar perfis. A aprovação exige permissão para alterar perfis profissionais.</p>{% endif %}
+  {% else %}
+    <p>Se Perfis profissionais não aparece no menu, peça ao responsável pela administração para conferir as permissões específicas de visualizar e alterar perfis profissionais.</p>
+  {% endif %}
+</section>

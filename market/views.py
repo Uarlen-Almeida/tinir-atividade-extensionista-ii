@@ -133,7 +133,7 @@ def profile_edit(request):
         profile.save()
         form.save_m2m()
         record(request, "perfil_criado" if created else "perfil_atualizado", profile.pk)
-        messages.success(request, "Perfil salvo e enviado para análise.")
+        messages.success(request, "Perfil salvo e enviado para análise. Ele aparecerá na busca após aprovação, se você autorizou a publicação.")
         return redirect("dashboard")
     return render(request, "market/form_page.html", {"form": form, "title": "Meu perfil", "hint": "Seu perfil ficará público após aprovação. Bairros são áreas de atendimento, não seu endereço."})
 
