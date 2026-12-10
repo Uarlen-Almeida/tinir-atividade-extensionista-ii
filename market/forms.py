@@ -1,4 +1,5 @@
 import re
+from datetime import timedelta
 
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
@@ -6,6 +7,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .models import Neighborhood, Opportunity, PrivacyRequest, ProfessionalProfile, Service, User, normalize_phone
+from .services.agenda import AGENDA_HORIZON_DAYS
 
 
 class RegisterForm(UserCreationForm):
@@ -86,11 +88,49 @@ class ProfileForm(forms.ModelForm):
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
 
-class OpportunitySearchForm(forms.Form):
+class DatePeriodSearchForm(forms.Form):
+    max_days = None
+    date = forms.DateField(
+        label="Data", required=False, input_formats=["%Y-%m-%d"],
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+    )
+    period = forms.ChoiceField(label="Período", required=False, choices=[("", "Todos os períodos"), *Opportunity.ServicePeriod.choices])
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.today = timezone.localdate()
+        attrs = self.fields["date"].widget.attrs
+        attrs["min"] = self.today.isoformat()
+        if self.max_days is not None:
+            attrs["max"] = (self.today + timedelta(days=self.max_days)).isoformat()
+
+    def clean_date(self):
+        selected = self.cleaned_data["date"]
+        if selected and selected < self.today:
+            raise forms.ValidationError("Escolha a data de hoje ou uma data futura.")
+        if selected and self.max_days is not None and selected > self.today + timedelta(days=self.max_days):
+            raise forms.ValidationError(f"Escolha uma data dentro dos próximos {self.max_days} dias.")
+        return selected
+
+
+class AgendaSearchForm(DatePeriodSearchForm):
+    max_days = AGENDA_HORIZON_DAYS
+
+
+class OpportunitySearchForm(DatePeriodSearchForm):
+    field_order = ("service", "neighborhood", "date", "period")
     service = forms.ModelChoiceField(queryset=Service.objects.filter(active=True), label="Serviço",
                                      required=False, empty_label="Todos os serviços")
     neighborhood = forms.ModelChoiceField(queryset=Neighborhood.objects.filter(active=True), label="Bairro",
                                           required=False, empty_label="Todos os bairros")
+
+
+class ProfileSearchForm(OpportunitySearchForm):
+    max_days = AGENDA_HORIZON_DAYS
+    neighborhood = forms.ModelChoiceField(
+        queryset=Neighborhood.objects.filter(active=True), label="Bairro atendido",
+        required=False, empty_label="Todos os bairros",
+    )
 
 
 class OpportunityForm(forms.ModelForm):

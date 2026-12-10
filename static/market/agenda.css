@@ -2,3 +2,9 @@
 @media(max-width:760px){.agenda-days,.agenda-bookings{grid-template-columns:1fr}.agenda-day{padding:18px}.agenda-nav .button,.agenda-toolbar .button{flex-grow:1}.agenda-detail .agenda-toolbar .button{width:100%}}
 @media(max-width:380px){.agenda-periods{grid-template-columns:1fr}.agenda-day h3{line-height:1.5}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}.button:hover{transform:none}}
+
+.agenda-availability-filter form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.agenda-availability-filter .field{flex:1 1 150px;margin:0;min-width:0}
+.agenda-availability-filter .field label{margin-top:0}
+.agenda-availability-filter .button{margin:0}
+@media(max-width:480px){.agenda-availability-filter .field{flex-basis:100%}}

@@ -10,7 +10,19 @@
 <div class="agenda-toolbar"><a class="button button-primary" href="{% url 'booking_manual' %}">Registrar serviço combinado</a><a class="button button-outline" href="{% url 'calendar_copy' %}?start={{ start|date:'Y-m-d' }}">Repetir disponibilidade na próxima semana</a></div>
 <p>{% if profile.agenda_public and profile.public %}Sua disponibilidade está pública. <a href="{% url 'public_calendar' profile.pk %}">Ver agenda pública</a>.{% else %}Sua agenda está privada. Você pode organizar seus compromissos normalmente.{% endif %}</p>
 {% else %}<a class="back-link" href="{% url 'profile_detail' profile.pk %}">← Voltar ao perfil</a>{% if is_own_profile %}<div class="agenda-toolbar"><a class="button button-dark" href="{% url 'my_calendar' %}">Gerenciar minha agenda</a></div>{% else %}<p class="notice">A solicitação não garante a vaga. Aguarde a confirmação e combine horário, valor e detalhes na conversa.</p>{% endif %}{% endif %}
+{% if availability_filters %}
+  <div class="filter-panel agenda-availability-filter">
+    <h2>Filtrar disponibilidade</h2>
+    <form method="get" action="{% url 'public_calendar' profile.pk %}" novalidate>
+      {% include 'market/form_fields.html' with form=availability_filters only %}
+      <button class="button button-primary" type="submit">Filtrar</button>
+      <a class="button button-outline" href="{% url 'public_calendar' profile.pk %}">Limpar filtros</a>
+    </form>
+  </div>
+{% endif %}
+{% if availability_filtered %}<div class="agenda-week-heading"><h2>Disponibilidade encontrada</h2></div>{% else %}
 <div class="agenda-week-heading"><h2>{{ start|date:'d/m' }} a {{ end|date:'d/m/Y' }}</h2><nav class="agenda-nav" aria-label="Semanas">{% if previous %}<a class="button button-outline" href="?start={{ previous|date:'Y-m-d' }}">← Semana anterior</a>{% endif %}{% if following %}<a class="button button-outline" href="?start={{ following|date:'Y-m-d' }}">Próxima semana →</a>{% endif %}</nav></div>
+{% endif %}
 {% if profile.agenda_reviewed_at %}<p class="small-note">Disponibilidade revisada em {{ profile.agenda_reviewed_at|date:'d/m/Y \à\s H:i' }} · horário de Ariquemes.</p>{% else %}<p class="small-note">O profissional ainda não registrou uma revisão da agenda.</p>{% endif %}
 <div class="agenda-days">
 {% for day in days %}<article class="agenda-day"><h3>{{ day.date|date:'l'|capfirst }}, {{ day.date|date:'d/m' }} {% if day.today %}<span class="agenda-today">Hoje</span>{% elif day.tomorrow %}<span class="agenda-today">Amanhã</span>{% endif %}</h3>
@@ -20,7 +32,7 @@
 {% if private %}{% if not day.has_booking %}<a class="agenda-day-link" href="{% url 'availability_edit' %}?date={{ day.date|date:'Y-m-d' }}&amp;period=both">Informar manhã e tarde juntas</a>{% endif %}
 {% elif day.today and not is_own_profile %}<p>Para hoje, confirme diretamente com o profissional.</p>{% if chat_enabled %}<a class="button button-outline" href="{% url 'chat_start' 'profissional' profile.pk %}">Consultar pelo Tinir</a>{% endif %}{% if profile.publish_phone %}<a class="button button-outline" href="{% url 'professional_contact' profile.pk %}" rel="nofollow">Consultar pelo WhatsApp</a>{% endif %}
 {% elif day.both and not is_own_profile %}<a class="button button-dark full" href="{% url 'booking_request' profile.pk %}?date={{ day.date|date:'Y-m-d' }}&amp;period=both">Solicitar dia inteiro — manhã e tarde</a>{% endif %}
-</article>{% endfor %}</div>
+</article>{% empty %}<div class="empty-card"><h3>Nenhum horário disponível com esses filtros.</h3><p>Escolha outra data ou período, ou limpe os filtros para ver a semana.</p></div>{% endfor %}</div>
 {% if private %}<form method="post" action="{% url 'calendar_review' %}" class="agenda-toolbar">{% csrf_token %}<button class="button button-outline" type="submit">Minha agenda continua atualizada</button></form>
 {% elif not is_own_profile %}<div class="agenda-footer"><p>Não encontrou um período informado? Você também pode conversar diretamente.</p>{% if chat_enabled %}<a class="button button-outline" href="{% url 'chat_start' 'profissional' profile.pk %}">Conversar pelo Tinir</a>{% endif %}{% if profile.publish_phone %}<a class="button button-outline" href="{% url 'professional_contact' profile.pk %}" rel="nofollow">Conversar no WhatsApp</a>{% endif %}</div>{% endif %}
 </section>{% endblock %}

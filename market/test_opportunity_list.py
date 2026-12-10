@@ -100,6 +100,25 @@ class OpportunityListTests(TestCase):
         response = self.client.get(reverse("opportunities"), {**params, "page": 2})
         self.assertEqual(len(response.context["opportunity_page"]), 1)
 
+    def test_date_and_period_filter_opportunities_independently_and_together(self):
+        tomorrow = timezone.localdate() + timedelta(days=1)
+        morning = self.create_opportunity(service_date=tomorrow)
+        afternoon = self.create_opportunity(service_date=tomorrow, service_period="afternoon")
+        today_request = self.create_opportunity(service_date=timezone.localdate())
+        self.create_opportunity(service_date=None, service_period="", period="A combinar")
+        self.client.force_login(self.pro)
+        url = reverse("opportunities")
+        for params, expected in [
+            ({"date": tomorrow.isoformat()}, [morning, afternoon]),
+            ({"period": "morning"}, [morning, today_request]),
+            ({"date": tomorrow.isoformat(), "period": "afternoon"}, [afternoon]),
+            ({"period": "invalid"}, []),
+        ]:
+            with self.subTest(params=params):
+                response = self.client.get(url, params)
+                self.assertCountEqual(response.context["opportunity_page"], expected)
+        self.assertContains(self.client.get(url), "A combinar")
+
     def test_block_in_either_direction_hides_the_request_in_both_lists(self):
         item = self.create_opportunity(allow_contact=True)
         contact = reverse("opportunity_contact", args=[item.pk])

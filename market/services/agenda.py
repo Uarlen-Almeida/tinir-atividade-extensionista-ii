@@ -15,13 +15,16 @@ from messaging.services import booking_event, enabled, require_ready, is_blocked
 from market.models import AvailabilitySlot as Slot, Booking, ProfessionalProfile, UsageEvent, User
 
 
+AGENDA_HORIZON_DAYS = 30
+
+
 def public_agenda(profile):
     return profile.agenda_public and profile.public
 
 
 def valid_date(day, online=False):
     today = timezone.localdate()
-    if day < today or day > today + timedelta(days=30):
+    if day < today or day > today + timedelta(days=AGENDA_HORIZON_DAYS):
         raise ValidationError("Escolha uma data entre hoje e os próximos 30 dias.")
     if online and day == today:
         raise ValidationError("Para um serviço hoje, converse diretamente com o profissional.")

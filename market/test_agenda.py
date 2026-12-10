@@ -34,6 +34,41 @@ class Fixtures:
 
 
 class AgendaTests(Fixtures, TestCase):
+    def test_availability_search_requires_public_free_slots_on_the_same_day(self):
+        slot = Slot.objects.get(professional=self.profile, date=self.day, period=Booking.Period.AFTERNOON)
+        slot.date = self.day + timedelta(days=1)
+        slot.save(update_fields=["date"])
+        url = reverse("profiles")
+        self.assertNotContains(self.client.get(url, {"period": "both"}), self.profile.display_name)
+        params = {"date": self.day.isoformat(), "period": "morning", "service": self.service.pk, "neighborhood": self.area.pk}
+        self.assertContains(
+            self.client.get(url, params),
+            f'{reverse("public_calendar", args=[self.profile.pk])}?date={self.day.isoformat()}&amp;period=morning',
+        )
+        self.assertNotContains(self.client.get(url, {**params, "period": "afternoon"}), self.profile.display_name)
+        booking = self.request("morning")
+        agenda.change_booking(self.pro, booking.pk, "confirm")
+        self.assertNotContains(self.client.get(url, params), self.profile.display_name)
+        self.profile.agenda_public = False
+        self.profile.save(update_fields=["agenda_public"])
+        self.assertNotContains(self.client.get(url, {"period": "afternoon"}), self.profile.display_name)
+        self.assertContains(self.client.get(url), self.profile.display_name)
+
+    def test_public_calendar_date_and_period_filters_preserve_reservation_rules(self):
+        url = reverse("public_calendar", args=[self.profile.pk])
+        morning = self.client.get(url, {"date": self.day.isoformat(), "period": "morning"})
+        self.assertEqual([row["date"] for row in morning.context["days"]], [self.day])
+        self.assertContains(morning, "Solicitar manhã")
+        self.assertNotContains(morning, "Solicitar tarde")
+        self.assertNotContains(morning, "Solicitar dia inteiro")
+        both = self.client.get(url, {"date": self.day.isoformat(), "period": "both"})
+        self.assertContains(both, "Solicitar dia inteiro")
+        no_match = self.client.get(url, {"date": (self.day + timedelta(days=1)).isoformat()})
+        self.assertContains(no_match, "Nenhum horário disponível")
+        invalid = self.client.get(url, {"date": (timezone.localdate() + timedelta(days=31)).isoformat()})
+        self.assertContains(invalid, "Escolha uma data dentro dos próximos 30 dias.")
+        self.assertEqual(invalid.context["days"], [])
+
     @override_settings(TINIR_CHAT_ENABLED=True)
     def test_owners_can_preview_their_profile_and_agenda_without_self_contact(self):
         args = [self.profile.pk]

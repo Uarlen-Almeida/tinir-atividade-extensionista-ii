@@ -13,6 +13,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .agenda_forms import AvailabilityForm, CopyWeekForm, ManualBookingForm, PublicationForm, RequestBookingForm
+from .forms import AgendaSearchForm
 from .models import AvailabilitySlot as Slot, Booking, ProfessionalProfile, User
 from .services import agenda
 from messaging.services import is_blocked
@@ -38,9 +39,10 @@ def week_start(request):
     return max(today, min(start, today + timedelta(days=28)))
 
 
-def week_data(profile, start, private=False):
+def week_data(profile, start, private=False, *, end=None):
     today = timezone.localdate()
-    end = min(start + timedelta(days=6), today + timedelta(days=30))
+    last_day = today + timedelta(days=agenda.AGENDA_HORIZON_DAYS)
+    end = min(end or start + timedelta(days=6), last_day)
     slots = {(s.date, s.period): s for s in Slot.objects.filter(professional=profile, date__range=(start, end))}
     days = []
     for offset in range((end-start).days + 1):
@@ -62,15 +64,34 @@ def week_data(profile, start, private=False):
         days.append(row)
     return {"days": days, "start": start, "end": end,
             "previous": max(today, start - timedelta(days=7)) if start > today else None,
-            "following": start + timedelta(days=7) if end < today + timedelta(days=30) else None}
+            "following": start + timedelta(days=7) if end < last_day else None}
 
 
 @never_cache
 def public_calendar(request, pk):
     profile = published_profile(pk)
+    filters = AgendaSearchForm(request.GET)
+    if not filters.is_valid():
+        calendar = {"days": []}
+        filtered = True
+    else:
+        day, period = filters.cleaned_data["date"], filters.cleaned_data["period"]
+        filtered = bool(day or period)
+        if filtered:
+            today = filters.today
+            calendar = week_data(profile, day or today, end=day or today + timedelta(days=agenda.AGENDA_HORIZON_DAYS))
+            periods = agenda.period_values(period) if period else []
+            days = []
+            for row in calendar["days"]:
+                slots = [slot for slot in row["slots"] if not periods or slot["period"] in periods]
+                if (periods and all(slot["available"] for slot in slots)) or (not periods and any(slot["available"] for slot in slots)):
+                    days.append({**row, "slots": slots, "both": row["both"] and len(slots) == 2})
+            calendar["days"] = days
+        else:
+            calendar = week_data(profile, week_start(request))
     return render(request, "market/agenda_week.html", {
         "profile": profile, "is_own_profile": profile.user_id == request.user.pk,
-        **week_data(profile, week_start(request)),
+        "availability_filters": filters, "availability_filtered": filtered, **calendar,
     })
 
 

@@ -12,7 +12,7 @@
   <section class="shell listing-layout" aria-label="Busca de oportunidades">
     <aside class="filter-panel">
       <h2>Refine sua busca</h2>
-      <form method="get" action="{% url 'opportunities' %}">
+      <form method="get" action="{% url 'opportunities' %}" novalidate>
         {% include 'market/form_fields.html' with form=filters only %}
         <button class="button button-primary full" type="submit">Buscar</button>
         <a class="clear-link" href="{% url 'opportunities' %}">Limpar filtros</a>
@@ -39,7 +39,7 @@
       {% empty %}
         <div class="empty-card">
           <h3>Nenhuma oportunidade encontrada.</h3>
-          <p>Experimente outro bairro ou serviço, ou volte mais tarde para ver novos pedidos.</p>
+          <p>Experimente outra data, período, bairro ou serviço.</p>
           <a class="button button-dark" href="{% url 'opportunities' %}">Ver todas</a>
         </div>
       {% endfor %}

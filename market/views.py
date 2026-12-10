@@ -1,4 +1,5 @@
-from urllib.parse import quote
+from datetime import timedelta
+from urllib.parse import quote, urlencode
 
 from django.contrib import messages
 from django.contrib.auth import login
@@ -7,7 +8,7 @@ from django.contrib.auth.views import LoginView, LogoutView, PasswordResetConfir
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Exists, F, OuterRef, Q
+from django.db.models import Count, Exists, F, OuterRef, Q
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -17,8 +18,9 @@ from django.views.decorators.cache import never_cache
 from messaging.models import Block
 from messaging.services import is_blocked
 
-from .forms import OpportunityForm, OpportunitySearchForm, PhoneAuthenticationForm, PrivacyRequestForm, ProfileForm, RegisterForm
-from .models import Neighborhood, Opportunity, ProfessionalProfile, Service, UsageEvent, User
+from .forms import OpportunityForm, OpportunitySearchForm, PhoneAuthenticationForm, PrivacyRequestForm, ProfileForm, ProfileSearchForm, RegisterForm
+from .models import AvailabilitySlot, Opportunity, ProfessionalProfile, UsageEvent, User
+from .services.agenda import AGENDA_HORIZON_DAYS, period_values
 from .services.opportunities import published_opportunities
 
 
@@ -38,18 +40,31 @@ def profile_list(request):
     profiles = ProfessionalProfile.objects.filter(
         status=ProfessionalProfile.Status.APPROVED, publish_profile=True, user__is_active=True,
     ).select_related("user").prefetch_related("services", "neighborhoods")
-    service_id = request.GET.get("service", "")
-    neighborhood_id = request.GET.get("neighborhood", "")
-    if service_id.isdigit():
-        profiles = profiles.filter(services__id=service_id, services__active=True)
-    if neighborhood_id.isdigit():
-        profiles = profiles.filter(neighborhoods__id=neighborhood_id, neighborhoods__active=True)
+    filters = ProfileSearchForm(request.GET)
+    availability_query = ""
+    if filters.is_valid():
+        service, neighborhood, day, period = (filters.cleaned_data[key] for key in ("service", "neighborhood", "date", "period"))
+        if service:
+            profiles = profiles.filter(services=service)
+        if neighborhood:
+            profiles = profiles.filter(neighborhoods=neighborhood)
+        if day or period:
+            today = filters.today
+            free = AvailabilitySlot.objects.filter(
+                professional_id=OuterRef("pk"), state=AvailabilitySlot.State.AVAILABLE,
+                booking__isnull=True, date__range=(day or today, day or today + timedelta(days=AGENDA_HORIZON_DAYS)),
+            )
+            if period:
+                periods = period_values(period)
+                free = free.filter(period__in=periods).order_by().values("date").annotate(total=Count("period")).filter(total=len(periods))
+            profiles = profiles.filter(agenda_public=True).filter(Exists(free))
+            availability_query = urlencode({key: value for key, value in (("date", day), ("period", period)) if value})
+    else:
+        profiles = profiles.none()
     record(request, "busca_executada")
     return render(request, "market/profile_list.html", {
         "profiles": profiles.distinct(),
-        "services": Service.objects.filter(active=True),
-        "neighborhoods": Neighborhood.objects.filter(active=True),
-        "selected_service": service_id, "selected_neighborhood": neighborhood_id,
+        "filters": filters, "availability_query": availability_query,
     })
 
 
@@ -138,6 +153,10 @@ def opportunity_list(request):
                     value = form.cleaned_data[field]
                     if value:
                         opportunities = opportunities.filter(**{field: value})
+                if form.cleaned_data["date"]:
+                    opportunities = opportunities.filter(service_date=form.cleaned_data["date"])
+                if form.cleaned_data["period"]:
+                    opportunities = opportunities.filter(service_period=form.cleaned_data["period"])
             else:
                 opportunities = opportunities.none()
             context.update(filters=form, opportunity_page=Paginator(opportunities, 12).get_page(request.GET.get("page")))
