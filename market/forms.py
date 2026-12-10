@@ -89,16 +89,26 @@ class ProfileForm(forms.ModelForm):
 class OpportunityForm(forms.ModelForm):
     service = forms.ModelChoiceField(queryset=Service.objects.filter(active=True), label="Serviço")
     neighborhood = forms.ModelChoiceField(queryset=Neighborhood.objects.filter(active=True), label="Bairro do serviço")
+    service_date = forms.DateField(label="Data do serviço", input_formats=["%Y-%m-%d"],
+                                   widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
+    service_period = forms.ChoiceField(label="Período", choices=[("", "Selecione o período"), *Opportunity.ServicePeriod.choices])
     allow_contact = forms.BooleanField(label="Também autorizo contato pelo WhatsApp (opcional)", required=False)
 
     class Meta:
         model = Opportunity
-        fields = ["service", "neighborhood", "period", "description", "allow_contact"]
-        labels = {
-            "period": "Quando precisa", "description": "O que precisa ser feito",
-            "allow_contact": "Autorizo que diaristas cadastradas entrem em contato pelo WhatsApp",
-        }
+        fields = ["service", "neighborhood", "service_date", "service_period", "description", "allow_contact"]
+        labels = {"description": "O que precisa ser feito"}
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["service_date"].widget.attrs["min"] = timezone.localdate().isoformat()
+
+    def clean_service_date(self):
+        value = self.cleaned_data["service_date"]
+        if value < timezone.localdate():
+            raise forms.ValidationError("Escolha a data de hoje ou uma data futura.")
+        return value
 
     def clean_description(self):
         value = self.cleaned_data["description"].strip()

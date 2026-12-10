@@ -27,6 +27,7 @@ O código foi desenvolvido com apoio de IA. Este repositório reúne a aplicaç�
 - [Correção e orientação sobre validação e aprovação de perfis](docs/CORRECAO_VALIDACAO.md)
 - [Prompt para corrigir a validação e o acesso a perfis na VPS](docs/PROMPT_CODEX_CORRIGIR_VALIDACAO.md)
 - [Prompt para publicar a administração de bairros na VPS](docs/PROMPT_CODEX_ATUALIZAR_BAIRROS.md)
+- [Prompt para atualizar a data e o período das oportunidades na VPS](docs/PROMPT_CODEX_ATUALIZAR_OPORTUNIDADES.md)
 
 Acesso público de leitura: é possível consultar os arquivos e baixar o projeto sem convite. Alterações no repositório continuam sob controle do proprietário. Não há credenciais administrativas públicas.
 

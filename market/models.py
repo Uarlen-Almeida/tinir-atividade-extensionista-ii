@@ -150,6 +150,11 @@ class ProfessionalProfile(models.Model):
 
 
 class Opportunity(models.Model):
+    class ServicePeriod(models.TextChoices):
+        MORNING = "morning", "Manhã"
+        AFTERNOON = "afternoon", "Tarde"
+        BOTH = "both", "Dia inteiro"
+
     class Status(models.TextChoices):
         PENDING = "pending", "Em análise"
         APPROVED = "approved", "Publicada"
@@ -159,7 +164,9 @@ class Opportunity(models.Model):
     client = models.ForeignKey(User, on_delete=models.CASCADE, related_name="opportunities")
     service = models.ForeignKey(Service, on_delete=models.PROTECT)
     neighborhood = models.ForeignKey(Neighborhood, on_delete=models.PROTECT)
-    period = models.CharField("dia ou período", max_length=100)
+    period = models.CharField("quando precisa (texto anterior)", max_length=100, blank=True)
+    service_date = models.DateField("data do serviço", null=True, blank=True)
+    service_period = models.CharField("período", max_length=10, choices=ServicePeriod.choices, blank=True, db_default="")
     description = models.CharField("descrição", max_length=400)
     allow_contact = models.BooleanField("autoriza contato via WhatsApp", default=False)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
@@ -170,6 +177,19 @@ class Opportunity(models.Model):
     class Meta:
         ordering = ["-created_at"]
         verbose_name = "oportunidade"
+        constraints = [
+            models.CheckConstraint(
+                condition=(models.Q(service_date__isnull=True, service_period="") |
+                           models.Q(service_date__isnull=False, service_period__in=["morning", "afternoon", "both"])),
+                name="opportunity_valid_schedule",
+            ),
+        ]
+
+    @property
+    def schedule_label(self):
+        if self.service_date:
+            return f"{self.service_date:%d/%m/%Y} · {self.get_service_period_display()}"
+        return self.period or "Data não informada"
 
     def __str__(self):
         return f"{self.service} em {self.neighborhood}"

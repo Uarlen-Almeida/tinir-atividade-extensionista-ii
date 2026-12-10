@@ -152,7 +152,7 @@ def opportunity_create(request):
         record(request, "oportunidade_criada", item.pk)
         messages.success(request, "Oportunidade recebida. Ela será publicada após análise.")
         return redirect("dashboard")
-    return render(request, "market/form_page.html", {"form": form, "title": "Publicar oportunidade", "hint": "Informe somente bairro e período. Combine endereço completo diretamente com a profissional."})
+    return render(request, "market/form_page.html", {"form": form, "title": "Publicar oportunidade", "hint": "Escolha o bairro, a data e o período do serviço. Combine o endereço completo diretamente com a profissional."})
 
 
 @login_required
@@ -169,7 +169,8 @@ def opportunity_edit(request, pk):
         record(request, "oportunidade_atualizada", item.pk)
         messages.success(request, "Alteração enviada para nova análise.")
         return redirect("dashboard")
-    return render(request, "market/form_page.html", {"form": form, "title": "Editar oportunidade"})
+    hint = f"Prazo informado antes: {item.period}. Selecione uma data e um período para salvar a alteração." if item.period and not item.service_date else ""
+    return render(request, "market/form_page.html", {"form": form, "title": "Editar oportunidade", "hint": hint})
 
 
 @login_required

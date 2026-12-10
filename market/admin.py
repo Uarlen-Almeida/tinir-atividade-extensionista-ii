@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.tokens import default_token_generator
@@ -150,12 +151,31 @@ class ProfileAdmin(admin.ModelAdmin):
             ModerationLog.objects.create(admin=request.user, resource_type="profile", resource_id=obj.pk, action=obj.status)
 
 
+class OpportunityAdminForm(forms.ModelForm):
+    class Meta:
+        model = Opportunity
+        exclude = ("period",)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.instance.pk or self.instance.service_date:
+            for field in ("service_date", "service_period"):
+                if field in self.fields:
+                    self.fields[field].required = True
+
+
 @admin.register(Opportunity)
 class OpportunityAdmin(admin.ModelAdmin):
-    list_display = ("service", "neighborhood", "client", "status", "created_at")
-    list_filter = ("status", "service")
+    form = OpportunityAdminForm
+    list_display = ("service", "neighborhood", "scheduled_for", "client", "status", "created_at")
+    list_filter = ("status", "service", "service_period")
+    readonly_fields = ("scheduled_for",)
     search_fields = ("client__full_name", "description")
     actions = ["approve", "close"]
+
+    @admin.display(description="Quando precisa", ordering="service_date")
+    def scheduled_for(self, obj):
+        return obj.schedule_label
 
     @admin.action(description="Publicar oportunidades selecionadas")
     def approve(self, request, queryset):

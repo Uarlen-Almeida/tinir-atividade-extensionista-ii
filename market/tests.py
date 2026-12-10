@@ -1,6 +1,10 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import Neighborhood, Opportunity, ProfessionalProfile, Service, UsageEvent
 
@@ -42,15 +46,19 @@ class MarketplaceFlowsTests(TestCase):
         self.assertEqual(self.client.get(reverse("professional_contact", args=[self.profile.pk])).status_code, 404)
 
     def test_opportunity_stays_pending_and_other_client_cannot_edit_or_close(self):
+        day = timezone.localdate() + timedelta(days=1)
         self.client.force_login(self.client_user)
         response = self.client.post(reverse("opportunity_create"), {
             "service": self.service.pk, "neighborhood": self.area.pk,
-            "period": "Próxima semana", "description": "Limpeza de escritório",
+            "service_date": day.isoformat(), "service_period": "both", "description": "Limpeza de escritório",
             "allow_contact": "on",
         })
         self.assertEqual(response.status_code, 302)
         item = Opportunity.objects.get()
         self.assertEqual(item.status, Opportunity.Status.PENDING)
+        self.assertEqual(item.service_date, day)
+        self.assertEqual(item.service_period, Opportunity.ServicePeriod.BOTH)
+        self.assertContains(self.client.get(reverse("dashboard")), f"{day:%d/%m/%Y} · Dia inteiro")
         self.client.force_login(self.other_client)
         self.assertEqual(self.client.get(reverse("opportunity_edit", args=[item.pk])).status_code, 404)
         self.assertEqual(self.client.post(reverse("opportunity_close", args=[item.pk])).status_code, 404)
@@ -101,9 +109,64 @@ class MarketplaceFlowsTests(TestCase):
         self.client.force_login(self.client_user)
         response = self.client.post(reverse("opportunity_create"), {
             "service": self.service.pk, "neighborhood": self.area.pk,
-            "period": "Próxima semana", "description": "Rua Exemplo 123, limpeza de escritório",
+            "service_date": timezone.localdate().isoformat(), "service_period": "morning",
+            "description": "Rua Exemplo 123, limpeza de escritório",
             "allow_contact": "on",
         })
         self.assertContains(response, "Não inclua endereço completo")
         self.assertFalse(Opportunity.objects.exists())
+
+    def test_opportunity_requires_valid_date_and_period(self):
+        self.client.force_login(self.client_user)
+        url = reverse("opportunity_create")
+        data = {"service": self.service.pk, "neighborhood": self.area.pk, "description": "Faxina comum"}
+        page = self.client.get(url)
+        self.assertContains(page, 'type="date"')
+        self.assertNotContains(page, 'name="period"')
+        self.assertContains(page, '<option value="morning">Manhã</option>', html=True)
+        self.assertContains(page, '<option value="afternoon">Tarde</option>', html=True)
+        self.assertContains(page, '<option value="both">Dia inteiro</option>', html=True)
+        for day, period, fields in [
+            ("", "", {"service_date", "service_period"}),
+            ("amanhã", "morning", {"service_date"}),
+            ((timezone.localdate() - timedelta(days=1)).isoformat(), "morning", {"service_date"}),
+            (timezone.localdate().isoformat(), "Qualquer horário", {"service_period"}),
+        ]:
+            with self.subTest(day=day, period=period):
+                result = self.client.post(url, {**data, "service_date": day, "service_period": period})
+                self.assertEqual(set(result.context["form"].errors), fields)
+        self.assertFalse(Opportunity.objects.exists())
+
+    def test_legacy_opportunity_keeps_text_and_can_be_updated_to_structured_schedule(self):
+        item = Opportunity.objects.create(client=self.client_user, service=self.service, neighborhood=self.area,
+                                          period="Próxima semana", description="Faxina comum", status=Opportunity.Status.APPROVED)
+        url = reverse("opportunity_edit", args=[item.pk])
+        self.client.force_login(self.client_user)
+        self.assertContains(self.client.get(reverse("dashboard")), "Próxima semana")
+        self.assertContains(self.client.get(url), "Prazo informado antes: Próxima semana")
+        day = timezone.localdate()
+        self.assertRedirects(self.client.post(url, {
+            "service": self.service.pk, "neighborhood": self.area.pk, "description": "Faxina comum",
+            "service_date": day.isoformat(), "service_period": "afternoon",
+        }), reverse("dashboard"))
+        item.refresh_from_db()
+        self.assertEqual(item.period, "Próxima semana")
+        self.assertEqual(item.status, Opportunity.Status.PENDING)
+        self.assertContains(self.client.get(url), f'value="{day.isoformat()}"')
+        item.status = Opportunity.Status.APPROVED
+        item.save(update_fields=["status"])
+        self.profile.status = ProfessionalProfile.Status.APPROVED
+        self.profile.save(update_fields=["status"])
+        self.client.force_login(self.pro)
+        self.assertContains(self.client.get(reverse("dashboard")), f"{day:%d/%m/%Y} · Tarde")
+
+    def test_opportunity_schedule_requires_date_and_valid_period_together(self):
+        for data in (
+            {"service_period": "both"},
+            {"service_date": timezone.localdate()},
+            {"service_date": timezone.localdate(), "service_period": "noite"},
+        ):
+            with self.subTest(data=data), self.assertRaises(IntegrityError), transaction.atomic():
+                Opportunity.objects.create(client=self.client_user, service=self.service, neighborhood=self.area,
+                                           description="Faxina comum", **data)
 
