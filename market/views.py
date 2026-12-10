@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView, PasswordResetConfirmView, PasswordResetCompleteView
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Exists, F, OuterRef, Q
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
@@ -14,10 +15,11 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 
 from messaging.models import Block
-from messaging.services import enabled, is_blocked
+from messaging.services import is_blocked
 
 from .forms import OpportunityForm, OpportunitySearchForm, PhoneAuthenticationForm, PrivacyRequestForm, ProfileForm, RegisterForm
 from .models import Neighborhood, Opportunity, ProfessionalProfile, Service, UsageEvent, User
+from .services.opportunities import published_opportunities
 
 
 def record(request, action, resource_id=None):
@@ -111,11 +113,9 @@ def _published_opportunities(professional):
         Q(blocker_id=professional.pk, blocked_id=OuterRef("client_id")) |
         Q(blocked_id=professional.pk, blocker_id=OuterRef("client_id"))
     )
-    return Opportunity.objects.filter(
-        Q(service_date__isnull=True) | Q(service_date__gte=timezone.localdate()),
-        status=Opportunity.Status.APPROVED, client__is_active=True,
-        service__active=True, neighborhood__active=True,
-    ).filter(~Exists(blocked)).select_related("service", "neighborhood").order_by(F("published_at").desc(nulls_last=True), "-pk")
+    return published_opportunities().filter(~Exists(blocked)).select_related(
+        "service", "neighborhood",
+    ).order_by(F("published_at").desc(nulls_last=True), "-pk")
 
 
 @never_cache
@@ -152,7 +152,7 @@ def dashboard(request):
         return render(request, "market/dashboard_professional.html", {"profile": profile, "opportunities": opportunities, "pending_count": pending_count})
     if request.user.role == User.Role.CLIENT:
         items = Opportunity.objects.filter(client=request.user).select_related("service", "neighborhood")
-        return render(request, "market/dashboard_client.html", {"opportunities": items})
+        return render(request, "market/dashboard_client.html", {"opportunities": items, "today": timezone.localdate()})
     return redirect("admin:index")
 
 
@@ -179,32 +179,39 @@ def profile_edit(request):
 def opportunity_create(request):
     if request.user.role != User.Role.CLIENT:
         raise PermissionDenied
-    if enabled() and not request.user.pilot_ready:
+    if not request.user.pilot_ready:
         return redirect("pilot_verification")
     form = OpportunityForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         item = form.save(commit=False)
         item.client = request.user
+        item.status = Opportunity.Status.APPROVED
+        item.published_at = timezone.now()
         item.save()
         record(request, "oportunidade_criada", item.pk)
-        messages.success(request, "Oportunidade recebida. Ela será publicada após análise.")
+        messages.success(request, "Oportunidade publicada. Profissionais com perfil aprovado já podem encontrá-la.")
         return redirect("dashboard")
     return render(request, "market/form_page.html", {"form": form, "title": "Publicar oportunidade", "hint": "Escolha o bairro, a data e o período do serviço. Combine o endereço completo diretamente com a profissional."})
 
 
 @login_required
+@transaction.atomic
 def opportunity_edit(request, pk):
-    item = get_object_or_404(Opportunity, pk=pk, client=request.user)
-    if request.user.role != User.Role.CLIENT or item.status == Opportunity.Status.CLOSED:
+    items = Opportunity.objects.select_for_update() if request.method == "POST" else Opportunity.objects.all()
+    item = get_object_or_404(items, pk=pk, client=request.user)
+    if request.user.role != User.Role.CLIENT or item.status in (Opportunity.Status.CLOSED, Opportunity.Status.REJECTED):
         raise PermissionDenied
+    if not request.user.pilot_ready:
+        return redirect("pilot_verification")
     form = OpportunityForm(request.POST or None, instance=item)
     if request.method == "POST" and form.is_valid():
         item = form.save(commit=False)
-        item.status = Opportunity.Status.PENDING
-        item.published_at = None
+        if item.status == Opportunity.Status.PENDING or not item.published_at:
+            item.published_at = timezone.now()
+        item.status = Opportunity.Status.APPROVED
         item.save()
         record(request, "oportunidade_atualizada", item.pk)
-        messages.success(request, "Alteração enviada para nova análise.")
+        messages.success(request, "Alteração salva. Sua oportunidade está publicada.")
         return redirect("dashboard")
     hint = f"Prazo informado antes: {item.period}. Selecione uma data e um período para salvar a alteração." if item.period and not item.service_date else ""
     return render(request, "market/form_page.html", {"form": form, "title": "Editar oportunidade", "hint": hint})
@@ -233,8 +240,7 @@ def opportunity_contact(request, pk):
     if not profile:
         raise PermissionDenied
     item = get_object_or_404(
-        Opportunity.objects.select_related("client", "service"), pk=pk,
-        status=Opportunity.Status.APPROVED, allow_contact=True, client__is_active=True,
+        published_opportunities().select_related("client", "service"), pk=pk, allow_contact=True,
     )
     if is_blocked(request.user.pk, item.client_id):
         raise PermissionDenied

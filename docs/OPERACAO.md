@@ -37,7 +37,7 @@ Os testes cobrem as permissões e o fluxo de aprovação com dados fictícios is
 
 1. Criar conta administrativa e verificar os serviços e bairros na área `/admin/`.
 2. Participantes criam as próprias contas. Profissionais preenchem o perfil e autorizam ou não o botão de contato.
-3. Administrador revisa perfis e oportunidades antes da publicação.
+3. Administrador revisa perfis profissionais e valida a participação dos clientes. Oportunidades de clientes validados são publicadas automaticamente; a moderação administrativa continua disponível.
 4. Acessos autenticados e ações selecionadas aparecem em `Eventos de uso` com nome do usuário e horário configurado para `America/Porto_Velho`.
 5. Coletar feedback fora do site e preservar gravações e prints em acesso restrito ao avaliador, conforme autorização dos participantes.
 

@@ -1,10 +1,15 @@
 from datetime import timedelta
+from importlib import import_module
+from types import SimpleNamespace
 
+from django.apps import apps
+from django.db import connection
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from messaging.models import Block
+from messaging.services import verify_participant
 
 from .models import Neighborhood, Opportunity, ProfessionalProfile, Service, User
 
@@ -12,7 +17,10 @@ from .models import Neighborhood, Opportunity, ProfessionalProfile, Service, Use
 class OpportunityListTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.customer = User.objects.create_user(phone="69999997104", full_name="Cliente reservado", role=User.Role.CLIENT)
+        cls.customer = User.objects.create_user(
+            phone="69999997104", full_name="Cliente reservado", role=User.Role.CLIENT,
+            contact_verified_at=timezone.now(), pilot_verified_at=timezone.now(),
+        )
         cls.pro = User.objects.create_user(phone="69999997105", full_name="Profissional fictício", role=User.Role.PROFESSIONAL)
         cls.profile = ProfessionalProfile.objects.create(
             user=cls.pro, display_name="Perfil fictício", status=ProfessionalProfile.Status.APPROVED, publish_profile=True,
@@ -105,3 +113,67 @@ class OpportunityListTests(TestCase):
                 for url in urls:
                     self.assertNotContains(self.client.get(url), contact)
                 block.delete()
+
+    @override_settings(TINIR_CHAT_ENABLED=False)
+    def test_unvalidated_client_cannot_publish_even_when_chat_is_off(self):
+        self.customer.pilot_verified_at = None
+        self.customer.save(update_fields=["pilot_verified_at"])
+        item = self.create_opportunity()
+        self.client.force_login(self.customer)
+        payload = {
+            "service": self.service.pk, "neighborhood": self.area.pk, "description": "Limpeza",
+            "service_date": timezone.localdate().isoformat(), "service_period": "both",
+        }
+        for url in (reverse("opportunity_create"), reverse("opportunity_edit", args=[item.pk])):
+            self.assertRedirects(self.client.post(url, payload), reverse("pilot_verification"))
+        self.assertEqual(Opportunity.objects.count(), 1)
+
+    @override_settings(TINIR_CHAT_ENABLED=True)
+    def test_validation_publishes_waiting_requests_and_revocation_hides_contact(self):
+        admin = User.objects.create_superuser(phone="69999997107", full_name="Administrador fictício")
+        verify_participant(admin, self.customer.pk, "", "Revogação de teste", revoke=True)
+        waiting = self.create_opportunity(status=Opportunity.Status.PENDING, allow_contact=True)
+        self.client.force_login(self.pro)
+        urls = [
+            reverse("opportunity_contact", args=[waiting.pk]),
+            reverse("chat_start", args=["oportunidade", waiting.pk]),
+        ]
+        for url in urls:
+            self.assertEqual(self.client.get(url).status_code, 404)
+        verify_participant(admin, self.customer.pk, "known_contact", "Confirmação de teste")
+        waiting.refresh_from_db()
+        self.assertEqual(waiting.status, Opportunity.Status.APPROVED)
+        self.assertIsNotNone(waiting.published_at)
+        self.assertContains(self.client.get(reverse("opportunities")), urls[0])
+        self.assertEqual(self.client.get(urls[0]).status_code, 302)
+        self.assertEqual(self.client.get(urls[1]).status_code, 200)
+        verify_participant(admin, self.customer.pk, "", "Revogação de teste", revoke=True)
+        self.assertNotContains(self.client.get(reverse("opportunities")), self.service.name + "</h3>")
+        for url in urls:
+            self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_deployment_only_publishes_eligible_existing_requests(self):
+        waiting = self.create_opportunity(status=Opportunity.Status.PENDING)
+        unverified = User.objects.create_user(
+            phone="69999997108", full_name="Cliente não confirmado", role=User.Role.CLIENT,
+            contact_verified_at=timezone.now(),
+        )
+        other = [
+            self.create_opportunity(status=Opportunity.Status.PENDING, client=unverified),
+            self.create_opportunity(status=Opportunity.Status.PENDING, service_date=timezone.localdate() - timedelta(days=1)),
+            self.create_opportunity(status=Opportunity.Status.PENDING, service_date=None, service_period="", period="A combinar"),
+            self.create_opportunity(status=Opportunity.Status.REJECTED),
+            self.create_opportunity(status=Opportunity.Status.CLOSED),
+        ]
+        migration = import_module("market.migrations.0006_publish_validated_opportunities")
+        migration.publish_ready_requests(apps, SimpleNamespace(connection=connection))
+        waiting.refresh_from_db()
+        self.assertEqual(waiting.status, Opportunity.Status.APPROVED)
+        self.assertIsNotNone(waiting.published_at)
+        for item in other:
+            expected = item.status
+            item.refresh_from_db()
+            self.assertEqual(item.status, expected)
+        self.client.force_login(self.customer)
+        rejected = other[-2]
+        self.assertEqual(self.client.post(reverse("opportunity_edit", args=[rejected.pk])).status_code, 403)

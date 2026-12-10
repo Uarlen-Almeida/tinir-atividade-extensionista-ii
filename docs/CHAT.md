@@ -36,7 +36,7 @@ No `/admin/`, em **Usuários → Validar participante**:
 
 É necessária a permissão `market.validate_participant` e acesso administrativo. Não é permitida autovalidação. Alterar nome, telefone ou tipo de conta suspende a validação; é preciso confirmar novamente. Um número alterado não herda a autorização de compartilhamento do chat.
 
-O selo significa **participação no piloto confirmada manualmente**. Não comprova identidade civil, antecedentes ou segurança de uma pessoa. Contas novas não liberadas ainda podem se cadastrar e preparar seu perfil. Com o chat habilitado, novos pedidos pela agenda e oportunidades também exigem a validação indicada nos fluxos.
+O selo significa **participação no piloto confirmada manualmente**. Não comprova identidade civil, antecedentes ou segurança de uma pessoa. Contas novas não liberadas ainda podem se cadastrar e preparar seu perfil. Com o chat habilitado, novos pedidos pela agenda exigem a validação indicada no fluxo. Publicar oportunidades exige validação do cliente independentemente de o chat estar habilitado.
 
 Não há serviço de SMS, disparo automático de WhatsApp, coleta de CPF ou reconhecimento facial. A validação manual evita contratar outro serviço durante o piloto; depende do procedimento real da organização.
 

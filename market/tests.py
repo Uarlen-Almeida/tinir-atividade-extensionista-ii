@@ -17,7 +17,10 @@ class MarketplaceFlowsTests(TestCase):
         self.service = Service.objects.create(name="Faxina residencial")
         self.area = Neighborhood.objects.create(name="Setor 09")
         self.pro = User.objects.create_user(phone="(69) 99999-0001", password="TesteSeguro123!", full_name="Profissional Teste", role=User.Role.PROFESSIONAL)
-        self.client_user = User.objects.create_user(phone="(69) 99999-0002", password="TesteSeguro123!", full_name="Cliente Teste", role=User.Role.CLIENT)
+        self.client_user = User.objects.create_user(
+            phone="(69) 99999-0002", password="TesteSeguro123!", full_name="Cliente Teste", role=User.Role.CLIENT,
+            contact_verified_at=timezone.now(), pilot_verified_at=timezone.now(),
+        )
         self.other_client = User.objects.create_user(phone="(69) 99999-0003", password="TesteSeguro123!", full_name="Outro Cliente", role=User.Role.CLIENT)
         self.profile = ProfessionalProfile.objects.create(user=self.pro, display_name="Profissional Teste", publish_phone=True)
         self.profile.services.add(self.service)
@@ -45,7 +48,7 @@ class MarketplaceFlowsTests(TestCase):
         self.profile.save()
         self.assertEqual(self.client.get(reverse("professional_contact", args=[self.profile.pk])).status_code, 404)
 
-    def test_opportunity_stays_pending_and_other_client_cannot_edit_or_close(self):
+    def test_opportunity_publishes_directly_and_other_client_cannot_edit_or_close(self):
         day = timezone.localdate() + timedelta(days=1)
         self.client.force_login(self.client_user)
         response = self.client.post(reverse("opportunity_create"), {
@@ -55,14 +58,15 @@ class MarketplaceFlowsTests(TestCase):
         })
         self.assertEqual(response.status_code, 302)
         item = Opportunity.objects.get()
-        self.assertEqual(item.status, Opportunity.Status.PENDING)
+        self.assertEqual(item.status, Opportunity.Status.APPROVED)
+        self.assertIsNotNone(item.published_at)
         self.assertEqual(item.service_date, day)
         self.assertEqual(item.service_period, Opportunity.ServicePeriod.BOTH)
         self.assertContains(self.client.get(reverse("dashboard")), f"{day:%d/%m/%Y} · Dia inteiro")
         self.client.force_login(self.other_client)
         self.assertEqual(self.client.get(reverse("opportunity_edit", args=[item.pk])).status_code, 404)
         self.assertEqual(self.client.post(reverse("opportunity_close", args=[item.pk])).status_code, 404)
-        self.assertEqual(Opportunity.objects.get(pk=item.pk).status, Opportunity.Status.PENDING)
+        self.assertEqual(Opportunity.objects.get(pk=item.pk).status, Opportunity.Status.APPROVED)
 
     def test_only_approved_professional_can_contact_opportunity(self):
         item = Opportunity.objects.create(
@@ -151,10 +155,8 @@ class MarketplaceFlowsTests(TestCase):
         }), reverse("dashboard"))
         item.refresh_from_db()
         self.assertEqual(item.period, "Próxima semana")
-        self.assertEqual(item.status, Opportunity.Status.PENDING)
+        self.assertEqual(item.status, Opportunity.Status.APPROVED)
         self.assertContains(self.client.get(url), f'value="{day.isoformat()}"')
-        item.status = Opportunity.Status.APPROVED
-        item.save(update_fields=["status"])
         self.profile.status = ProfessionalProfile.Status.APPROVED
         self.profile.save(update_fields=["status"])
         self.client.force_login(self.pro)

@@ -10,7 +10,8 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from market.models import Booking, Opportunity, ProfessionalProfile, User
+from market.models import Booking, ProfessionalProfile, User
+from market.services.opportunities import published_opportunities
 from . import services
 from .forms import MessageForm, ReportForm
 from .models import Block, Conversation, Message
@@ -103,7 +104,13 @@ def start(request, source, pk):
         kwargs["profile"] = obj
         name = obj.display_name
     elif source == "oportunidade" and request.user.role == User.Role.PROFESSIONAL:
-        obj = get_object_or_404(Opportunity.objects.select_related("client"), pk=pk, status="approved", client__is_active=True)
+        if not ProfessionalProfile.objects.filter(
+            user=request.user, status=ProfessionalProfile.Status.APPROVED, publish_profile=True,
+        ).exists():
+            raise Http404
+        obj = get_object_or_404(published_opportunities().select_related("client"), pk=pk)
+        if services.is_blocked(request.user.pk, obj.client_id):
+            raise Http404
         kwargs["opportunity"] = obj
         name = obj.client.full_name
     elif source == "agendamento":

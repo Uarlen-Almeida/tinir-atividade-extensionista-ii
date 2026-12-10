@@ -15,6 +15,7 @@ from django.utils import timezone
 from django.http import Http404
 
 from market.models import Booking, Opportunity, ProfessionalProfile, User
+from market.services.opportunities import publish_waiting_opportunities, published_opportunities
 from .models import Audit, Block, Conversation, Message, Report
 
 
@@ -157,6 +158,8 @@ def start(actor, *, profile=None, opportunity=None, booking=None, body, key):
     client, pro = people[client_id], people[professional_id]
     actor = people[actor.pk]
     require_ready(client); require_ready(pro)
+    if opportunity is not None and not published_opportunities().filter(pk=opportunity.pk).exists():
+        raise PermissionDenied
     if client.role != User.Role.CLIENT or pro.role != User.Role.PROFESSIONAL or is_blocked(client.pk, pro.pk):
         raise ValidationError("Não é possível iniciar esta conversa.")
     if not visible_to(actor).filter(client=client, professional=pro).exists() and Conversation.objects.filter(initiated_by=actor, created_at__gte=timezone.now()-timedelta(days=1)).count() >= 5:
@@ -277,5 +280,7 @@ def verify_participant(admin, user_id, method, reason, *, revoke=False):
     user.pilot_verified_by = None if revoke else admin
     user.verification_method = "" if revoke else method
     user.save(update_fields=["contact_verified_at", "pilot_verified_at", "pilot_verified_by", "verification_method"])
+    if not revoke and user.role == User.Role.CLIENT:
+        publish_waiting_opportunities(user.pk)
     Audit.objects.create(actor=admin, subject_id=user.pk, action="participant_revoked" if revoke else "participant_verified", detail=reason)
     return user
