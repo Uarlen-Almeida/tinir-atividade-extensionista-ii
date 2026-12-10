@@ -1,0 +1,6 @@
+{% extends 'admin/change_list.html' %}
+{% block content %}
+  <p>Para editar um bairro, clique no nome. Só é possível excluir bairros sem vínculo com perfis profissionais, oportunidades ou agendamentos.</p>
+  <p>Para retirar um bairro das opções de novos cadastros sem apagar os vínculos, edite o bairro e desmarque <strong>Ativo</strong>.</p>
+  {{ block.super }}
+{% endblock %}

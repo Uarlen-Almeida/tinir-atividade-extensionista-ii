@@ -2,6 +2,7 @@ import re
 
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.db.models import Q
 from django.utils import timezone
 
 from .models import Neighborhood, Opportunity, PrivacyRequest, ProfessionalProfile, Service, User, normalize_phone
@@ -48,17 +49,29 @@ class PhoneAuthenticationForm(AuthenticationForm):
             raise forms.ValidationError("Informe um telefone brasileiro com DDD.")
 
 
+class ProfileNeighborhoodChoiceField(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, obj):
+        return obj.name if obj.active else f"{obj.name} (inativo)"
+
+
 class ProfileForm(forms.ModelForm):
     services = forms.ModelMultipleChoiceField(
         queryset=Service.objects.filter(active=True),
         widget=forms.CheckboxSelectMultiple,
         label="Tipos de serviço",
     )
-    neighborhoods = forms.ModelMultipleChoiceField(
+    neighborhoods = ProfileNeighborhoodChoiceField(
         queryset=Neighborhood.objects.filter(active=True),
         widget=forms.CheckboxSelectMultiple,
         label="Bairros onde atende",
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields["neighborhoods"].queryset = Neighborhood.objects.filter(
+                Q(active=True) | Q(professionals=self.instance),
+            ).distinct()
 
     class Meta:
         model = ProfessionalProfile

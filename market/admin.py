@@ -5,6 +5,8 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.urls import reverse, path
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import router
+from django.db.models import Exists, OuterRef
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.html import format_html
 from django.utils import timezone
@@ -242,6 +244,46 @@ class SlotAdmin(AgendaReadOnlyAdmin):
     list_display = ("professional", "date", "period", "state", "booking")
     list_filter = ("date", "state")
 
-admin.site.register(Neighborhood)
+@admin.register(Neighborhood)
+class NeighborhoodAdmin(admin.ModelAdmin):
+    list_display = ("name", "active", "in_use")
+    list_filter = ("active",)
+    search_fields = ("name",)
+    fields = ("name", "active")
+    actions = None
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(
+            has_profiles=Exists(ProfessionalProfile.objects.filter(neighborhoods=OuterRef("pk"))),
+            has_opportunities=Exists(Opportunity.objects.filter(neighborhood=OuterRef("pk"))),
+            has_bookings=Exists(Booking.objects.filter(neighborhood=OuterRef("pk"))),
+        )
+
+    @admin.display(boolean=True, description="Em uso")
+    def in_use(self, obj):
+        return obj.has_profiles or obj.has_opportunities or obj.has_bookings
+
+    def get_deleted_objects(self, objs, request):
+        # The admin runs POST deletion inside a transaction. Lock each bairro
+        # before rechecking relations, including the many-to-many profile links
+        # Django would otherwise remove automatically.
+        db = router.db_for_write(Neighborhood)
+        ids = [obj.pk for obj in objs]
+        if request.method == "POST":
+            locked = Neighborhood.objects.using(db).select_for_update().filter(pk__in=ids).order_by("pk")
+            list(locked.values_list("pk", flat=True))
+
+        blockers = []
+        if ProfessionalProfile.objects.using(db).filter(neighborhoods__in=ids).exists():
+            blockers.append("Perfis de profissionais")
+        if Opportunity.objects.using(db).filter(neighborhood_id__in=ids).exists():
+            blockers.append("Oportunidades de serviço")
+        if Booking.objects.using(db).filter(neighborhood_id__in=ids).exists():
+            blockers.append("Agendamentos")
+        if blockers:
+            return [], {}, set(), blockers
+        return super().get_deleted_objects(objs, request)
+
+
 admin.site.site_header = "Tinir — administração"
 

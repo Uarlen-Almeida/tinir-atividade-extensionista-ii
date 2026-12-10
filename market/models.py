@@ -104,11 +104,12 @@ class Service(models.Model):
 
 class Neighborhood(models.Model):
     name = models.CharField("bairro", max_length=100, unique=True)
-    active = models.BooleanField(default=True)
+    active = models.BooleanField("ativo", default=True)
 
     class Meta:
         ordering = ["name"]
         verbose_name = "bairro"
+        verbose_name_plural = "bairros"
 
     def __str__(self):
         return self.name
