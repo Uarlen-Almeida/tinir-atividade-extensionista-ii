@@ -59,7 +59,9 @@ def profile_detail(request, pk):
         pk=pk, status=ProfessionalProfile.Status.APPROVED, publish_profile=True, user__is_active=True,
     )
     record(request, "perfil_visualizado", profile.pk)
-    return render(request, "market/profile_detail.html", {"profile": profile})
+    return render(request, "market/profile_detail.html", {
+        "profile": profile, "is_own_profile": profile.user_id == request.user.pk,
+    })
 
 
 def professional_contact(request, pk):
@@ -67,6 +69,8 @@ def professional_contact(request, pk):
         ProfessionalProfile.objects.select_related("user"), pk=pk,
         status=ProfessionalProfile.Status.APPROVED, publish_profile=True, publish_phone=True, user__is_active=True,
     )
+    if profile.user_id == request.user.pk:
+        return redirect("profile_detail", pk=profile.pk)
     if request.user.is_authenticated and is_blocked(request.user.pk, profile.user_id):
         raise PermissionDenied
     record(request, "contato_whatsapp_clicado", profile.pk)

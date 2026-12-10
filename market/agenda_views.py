@@ -68,7 +68,10 @@ def week_data(profile, start, private=False):
 @never_cache
 def public_calendar(request, pk):
     profile = published_profile(pk)
-    return render(request, "market/agenda_week.html", {"profile": profile, **week_data(profile, week_start(request))})
+    return render(request, "market/agenda_week.html", {
+        "profile": profile, "is_own_profile": profile.user_id == request.user.pk,
+        **week_data(profile, week_start(request)),
+    })
 
 
 @never_cache

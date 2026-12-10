@@ -99,8 +99,12 @@ def start(request, source, pk):
         return render(request, "messaging/paused.html", status=503)
     obj = None
     kwargs = {}
-    if source == "profissional" and request.user.role == User.Role.CLIENT:
+    if source == "profissional":
         obj = get_object_or_404(ProfessionalProfile.objects.select_related("user"), pk=pk, status="approved", publish_profile=True, user__is_active=True)
+        if obj.user_id == request.user.pk:
+            return redirect("profile_detail", pk=obj.pk)
+        if request.user.role != User.Role.CLIENT:
+            raise Http404
         kwargs["profile"] = obj
         name = obj.display_name
     elif source == "oportunidade" and request.user.role == User.Role.PROFESSIONAL:

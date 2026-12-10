@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import close_old_connections, connection, connections
-from django.test import Client, TestCase, TransactionTestCase
+from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -34,6 +34,35 @@ class Fixtures:
 
 
 class AgendaTests(Fixtures, TestCase):
+    @override_settings(TINIR_CHAT_ENABLED=True)
+    def test_owners_can_preview_their_profile_and_agenda_without_self_contact(self):
+        args = [self.profile.pk]
+        profile_url = reverse("profile_detail", args=args)
+        calendar_url = reverse("public_calendar", args=args)
+        chat_url = reverse("chat_start", args=["profissional", self.profile.pk])
+        whatsapp_url = reverse("professional_contact", args=args)
+        booking_url = reverse("booking_request", args=args)
+
+        self.client.force_login(self.pro)
+        for url in (profile_url, calendar_url):
+            page = self.client.get(url)
+            self.assertNotContains(page, chat_url)
+            self.assertNotContains(page, whatsapp_url)
+        page = self.client.get(calendar_url)
+        self.assertContains(page, "Gerenciar minha agenda")
+        self.assertNotContains(page, booking_url)
+        for url in (chat_url, whatsapp_url):
+            self.assertRedirects(self.client.get(url), profile_url)
+
+        self.client.force_login(self.customer)
+        for url in (profile_url, calendar_url):
+            page = self.client.get(url)
+            self.assertContains(page, chat_url)
+            self.assertContains(page, whatsapp_url)
+        self.assertContains(self.client.get(calendar_url), booking_url)
+        self.assertEqual(self.client.get(chat_url).status_code, 200)
+        self.assertTrue(self.client.get(whatsapp_url).url.startswith("https://wa.me/"))
+
     def test_request_does_not_hold_and_confirmation_is_atomic(self):
         item = self.request("both")
         self.assertEqual(Slot.objects.filter(booking=item).count(), 0)

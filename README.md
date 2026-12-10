@@ -30,6 +30,7 @@ O código foi desenvolvido com apoio de IA. Este repositório reúne a aplicaç�
 - [Prompt para atualizar a data e o período das oportunidades na VPS](docs/PROMPT_CODEX_ATUALIZAR_OPORTUNIDADES.md)
 - [Prompt para publicar a busca de oportunidades na VPS](docs/PROMPT_CODEX_PUBLICAR_LISTA_OPORTUNIDADES.md)
 - [Prompt para publicar automaticamente oportunidades de clientes validados](docs/PROMPT_CODEX_PUBLICAR_OPORTUNIDADES_AUTOMATICAMENTE.md)
+- [Prompt para corrigir botões no próprio perfil e agenda](docs/PROMPT_CODEX_CORRIGIR_BOTOES_PERFIL_AGENDA.md)
 
 Acesso público de leitura: é possível consultar os arquivos e baixar o projeto sem convite. Alterações no repositório continuam sob controle do proprietário. Não há credenciais administrativas públicas.
 
