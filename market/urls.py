@@ -26,6 +26,7 @@ urlpatterns = [
     path("senha-alterada/", views.TinirPasswordResetCompleteView.as_view(), name="password_reset_complete"),
     path("minha-area/", views.dashboard, name="dashboard"),
     path("meu-perfil/", views.profile_edit, name="profile_edit"),
+    path("oportunidades/", views.opportunity_list, name="opportunities"),
     path("oportunidades/nova/", views.opportunity_create, name="opportunity_create"),
     path("oportunidades/<int:pk>/editar/", views.opportunity_edit, name="opportunity_edit"),
     path("oportunidades/<int:pk>/encerrar/", views.opportunity_close, name="opportunity_close"),

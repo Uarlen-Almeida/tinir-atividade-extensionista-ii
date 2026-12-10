@@ -1,0 +1,84 @@
+{% extends 'market/base.html' %}
+{% block title %}Oportunidades · Tinir{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div class="shell">
+    <span class="section-kicker">PARA QUEM PRESTA SERVIÇOS</span>
+    <h1>Encontre uma oportunidade</h1>
+    <p>Veja os pedidos de serviço publicados em Ariquemes e converse com quem precisa de ajuda.</p>
+  </div>
+</section>
+{% if filters %}
+  <section class="shell listing-layout" aria-label="Busca de oportunidades">
+    <aside class="filter-panel">
+      <h2>Refine sua busca</h2>
+      <form method="get" action="{% url 'opportunities' %}">
+        {% include 'market/form_fields.html' with form=filters only %}
+        <button class="button button-primary full" type="submit">Buscar</button>
+        <a class="clear-link" href="{% url 'opportunities' %}">Limpar filtros</a>
+      </form>
+    </aside>
+    <div class="listing-results opportunity-results">
+      <div class="results-head">
+        <h2>Pedidos publicados</h2>
+        <span>{{ opportunity_page.paginator.count }} oportunidade{{ opportunity_page.paginator.count|pluralize }}</span>
+      </div>
+      {% for item in opportunity_page %}
+        <article class="result-card opportunity-card">
+          <div class="result-body">
+            <span class="card-label">{{ item.neighborhood.name }}</span>
+            <h3>{{ item.service.name }}</h3>
+            <p>{% if item.service_date %}<time datetime="{{ item.service_date|date:'Y-m-d' }}">{{ item.service_date|date:'d/m/Y' }}</time> · {{ item.get_service_period_display }}{% else %}{{ item.schedule_label }}{% endif %}</p>
+          </div>
+          <div class="opportunity-actions">
+            {% if chat_enabled %}<a class="button button-primary" href="{% url 'chat_start' 'oportunidade' item.pk %}">Conversar pelo Tinir</a>{% endif %}
+            {% if item.allow_contact %}<a class="button button-outline" href="{% url 'opportunity_contact' item.pk %}" rel="nofollow">Conversar no WhatsApp</a>{% endif %}
+            {% if not chat_enabled and not item.allow_contact %}<span class="small-note">Contato indisponível no momento</span>{% endif %}
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty-card">
+          <h3>Nenhuma oportunidade encontrada.</h3>
+          <p>Experimente outro bairro ou serviço, ou volte mais tarde para ver novos pedidos.</p>
+          <a class="button button-dark" href="{% url 'opportunities' %}">Ver todas</a>
+        </div>
+      {% endfor %}
+      {% if opportunity_page.has_other_pages %}
+        <nav class="opportunity-pagination" aria-label="Páginas de oportunidades">
+          {% if opportunity_page.has_previous %}<a class="button button-outline" href="{% querystring page=opportunity_page.previous_page_number %}">Anterior</a>{% endif %}
+          <span>Página {{ opportunity_page.number }} de {{ opportunity_page.paginator.num_pages }}</span>
+          {% if opportunity_page.has_next %}<a class="button button-outline" href="{% querystring page=opportunity_page.next_page_number %}">Próxima</a>{% endif %}
+        </nav>
+      {% endif %}
+    </div>
+  </section>
+{% else %}
+  <section class="section shell">
+    <div class="empty-card">
+      {% if not user.is_authenticated %}
+        <h2>Entre para ver os pedidos</h2>
+        <p>As oportunidades ficam disponíveis para profissionais com perfil aprovado e publicado.</p>
+        <div class="opportunity-actions">
+          <a class="button button-primary" href="{% url 'login' %}?next={% url 'opportunities' %}">Entrar</a>
+          <a class="button button-outline" href="{% url 'register' %}?next={% url 'opportunities' %}">Criar conta</a>
+        </div>
+      {% elif user.role == 'professional' %}
+        <h2>Seu perfil precisa estar aprovado e publicado</h2>
+        <p>Confira os dados do seu perfil e se você autorizou a publicação. Quando o perfil estiver aprovado e público, os pedidos aparecerão aqui.</p>
+        <a class="button button-primary" href="{% url 'profile_edit' %}">Ver meu perfil</a>
+      {% elif user.role == 'client' %}
+        <h2>Precisa contratar um serviço?</h2>
+        <p>Publique um pedido para que profissionais aprovados possam encontrá-lo. Veja o andamento em Minha área.</p>
+        <div class="opportunity-actions">
+          <a class="button button-primary" href="{% url 'opportunity_create' %}">Publicar oportunidade</a>
+          <a class="button button-outline" href="{% url 'dashboard' %}">Ver meus pedidos</a>
+        </div>
+      {% else %}
+        <h2>Área de profissionais</h2>
+        <p>Use o painel administrativo para revisar os pedidos.</p>
+        <a class="button button-dark" href="{% url 'admin:index' %}">Abrir administração</a>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

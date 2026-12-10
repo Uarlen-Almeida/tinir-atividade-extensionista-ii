@@ -86,6 +86,13 @@ class ProfileForm(forms.ModelForm):
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
 
+class OpportunitySearchForm(forms.Form):
+    service = forms.ModelChoiceField(queryset=Service.objects.filter(active=True), label="Serviço",
+                                     required=False, empty_label="Todos os serviços")
+    neighborhood = forms.ModelChoiceField(queryset=Neighborhood.objects.filter(active=True), label="Bairro",
+                                          required=False, empty_label="Todos os bairros")
+
+
 class OpportunityForm(forms.ModelForm):
     service = forms.ModelChoiceField(queryset=Service.objects.filter(active=True), label="Serviço")
     neighborhood = forms.ModelChoiceField(queryset=Neighborhood.objects.filter(active=True), label="Bairro do serviço")

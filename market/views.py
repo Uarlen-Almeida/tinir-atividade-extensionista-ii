@@ -5,13 +5,18 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView, PasswordResetConfirmView, PasswordResetCompleteView
 from django.core.exceptions import PermissionDenied
-from messaging.services import enabled, is_blocked
+from django.core.paginator import Paginator
+from django.db.models import Exists, F, OuterRef, Q
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.cache import never_cache
 
-from .forms import OpportunityForm, PhoneAuthenticationForm, PrivacyRequestForm, ProfileForm, RegisterForm
+from messaging.models import Block
+from messaging.services import enabled, is_blocked
+
+from .forms import OpportunityForm, OpportunitySearchForm, PhoneAuthenticationForm, PrivacyRequestForm, ProfileForm, RegisterForm
 from .models import Neighborhood, Opportunity, ProfessionalProfile, Service, UsageEvent, User
 
 
@@ -101,15 +106,47 @@ class TinirPasswordResetCompleteView(PasswordResetCompleteView):
     template_name = "market/reset_complete.html"
 
 
+def _published_opportunities(professional):
+    blocked = Block.objects.filter(
+        Q(blocker_id=professional.pk, blocked_id=OuterRef("client_id")) |
+        Q(blocked_id=professional.pk, blocker_id=OuterRef("client_id"))
+    )
+    return Opportunity.objects.filter(
+        Q(service_date__isnull=True) | Q(service_date__gte=timezone.localdate()),
+        status=Opportunity.Status.APPROVED, client__is_active=True,
+        service__active=True, neighborhood__active=True,
+    ).filter(~Exists(blocked)).select_related("service", "neighborhood").order_by(F("published_at").desc(nulls_last=True), "-pk")
+
+
+@never_cache
+def opportunity_list(request):
+    context = {}
+    if request.user.is_authenticated and request.user.role == User.Role.PROFESSIONAL:
+        has_public_profile = ProfessionalProfile.objects.filter(
+            user=request.user, status=ProfessionalProfile.Status.APPROVED,
+            publish_profile=True, user__is_active=True,
+        ).exists()
+        if has_public_profile:
+            form = OpportunitySearchForm(request.GET)
+            opportunities = _published_opportunities(request.user)
+            if form.is_valid():
+                for field in ("service", "neighborhood"):
+                    value = form.cleaned_data[field]
+                    if value:
+                        opportunities = opportunities.filter(**{field: value})
+            else:
+                opportunities = opportunities.none()
+            context.update(filters=form, opportunity_page=Paginator(opportunities, 12).get_page(request.GET.get("page")))
+    return render(request, "market/opportunity_list.html", context)
+
+
 @login_required
 def dashboard(request):
     if request.user.role == User.Role.PROFESSIONAL:
         profile = ProfessionalProfile.objects.filter(user=request.user).first()
         opportunities = Opportunity.objects.none()
         if profile and profile.public:
-            opportunities = Opportunity.objects.filter(
-                status=Opportunity.Status.APPROVED, client__is_active=True,
-            ).select_related("service", "neighborhood")[:20]
+            opportunities = _published_opportunities(request.user)[:5]
         from .services.agenda import valid_pending
         pending_count = valid_pending().filter(professional=profile).count() if profile else 0
         return render(request, "market/dashboard_professional.html", {"profile": profile, "opportunities": opportunities, "pending_count": pending_count})

@@ -12,3 +12,12 @@
 @media(max-width:1000px) and (min-width:681px){.hero-copy{width:51%;max-width:470px}.hero h1{font-size:3.7rem}.hero-grid{min-height:610px}.hero-photo img{object-position:58% top}.hero:after{background:linear-gradient(90deg,#fff9f1 0%,#fff9f1eb 34%,#fff9f19c 46%,transparent 70%)}}
 @media(max-width:680px){.header-inner{padding:7px 0 14px;gap:7px;min-height:0}.brand-logo{width:150px;height:62px}.brand-logo img{width:170px;left:-10px;top:-15px}.site-header nav{gap:12px;justify-content:flex-start}.site-header nav>a:not(.button),.nav-logout{font-size:.875rem!important}.site-header nav .button{display:none}.hero{display:flex;flex-direction:column}.hero:after{display:none}.hero-grid{order:0;min-height:0}.hero-copy{width:100%;max-width:none;padding:36px 0 29px}.hero h1{font-size:clamp(2.8rem,11vw,4rem);max-width:420px;margin:17px 0}.hero-copy>p{font-size:1.0625rem;margin-bottom:0}.hero-actions{gap:18px;margin:22px 0}.hero-actions .button{width:100%;max-width:360px}.hero-trust{font-size:.875rem}.hero-photo{order:1;position:relative;inset:auto;z-index:0;height:330px}.hero-photo img{object-position:73% 23%;object-fit:cover}.hero-photo figcaption{right:12px;bottom:10px}.eyebrow{font-size:.8125rem}.section-kicker,.card-label{font-size:.875rem}.search-inner{gap:20px}.footer-brand .brand-logo{width:178px;height:76px}.footer-brand .brand-logo img{width:200px;left:-12px;top:-16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}.button:hover{transform:none}}
+
+/* Oportunidades */
+.opportunity-card{align-items:center}
+.opportunity-card .result-body{overflow-wrap:anywhere}
+.opportunity-card .result-body p{margin-bottom:0}
+.opportunity-actions,.opportunity-pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.opportunity-card .opportunity-actions{justify-content:flex-end}
+.opportunity-pagination{margin-top:24px}
+@media(max-width:680px){.opportunity-card .opportunity-actions{justify-content:flex-start}.opportunity-results .results-head{flex-wrap:wrap}}
