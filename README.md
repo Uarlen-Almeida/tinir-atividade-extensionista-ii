@@ -2,38 +2,27 @@
 
 **Deixe tudo tinindo de bom!!!**
 
-Sistema para aproximar diaristas e clientes em Ariquemes–RO, com busca por bairro e serviço, agenda, chat privado opcional, contato pelo WhatsApp e moderação de perfis e pedidos.
+[**Abrir o Tinir**](https://tinir.com.br/) · [Guia do tutor](docs/GUIA_TUTORES.md) · [Apresentação em PDF](docs/apresentacao/Tinir_Meet.pdf) · [Roteiro do encontro](docs/apresentacao/Roteiro_Meet_Tinir.pdf)
 
-**Autor:** Uarlen Almeida Lopes · Análise e Desenvolvimento de Sistemas · Atividade Extensionista II.
+O Tinir aproxima diaristas e clientes de **Ariquemes, Rondônia**. Quem procura uma faxina pode buscar por bairro, serviço e horário. Quem presta serviços pode organizar a agenda e procurar oportunidades, inclusive sem divulgar o WhatsApp. O piloto é gratuito e não intermedeia pagamentos.
 
-O código foi desenvolvido com apoio de IA. Este repositório reúne a aplicação Django, a identidade visual, os testes e os materiais de apresentação para consulta dos tutores. A implantação no domínio **tinir.com.br** é uma etapa posterior. A coleta de fotos, feedback e demais evidências de aplicação na comunidade está pendente.
+**Autor:** Uarlen Almeida Lopes · CST em Análise e Desenvolvimento de Sistemas · UNINTER. Desenvolvimento com apoio de IA.
 
-## Para os tutores
+## Para quem vai avaliar
 
-- [Guia de avaliação e roteiro de teste](docs/GUIA_TUTORES.md)
-- [Apresentação, PRD e roteiro de aplicação](docs/apresentacao/)
-- [Instalação com Docker e aaPanel/Apache](docs/DEPLOY_AAPANEL.md)
-- [Prompt pronto para o Codex realizar o deploy](docs/PROMPT_CODEX_DEPLOY.md)
-- [Detalhes funcionais e operação do piloto](docs/OPERACAO.md)
-- [Agenda online: uso e operação](docs/AGENDA.md)
-- [Prompt para o Codex atualizar a VPS com a agenda](docs/PROMPT_CODEX_ATUALIZAR_AGENDA.md)
-- [Verificação técnica da agenda](docs/VERIFICACAO_AGENDA.md)
-- [Plano original da agenda](docs/PLANO_AGENDA.md)
-- [Chat privado: uso, validação e operação](docs/CHAT.md)
-- [Prompt para atualizar o chat na VPS](docs/PROMPT_CODEX_ATUALIZAR_CHAT.md)
-- [Verificação técnica do chat](docs/VERIFICACAO_CHAT.md)
-- [Cuidados para clientes e profissionais](docs/CUIDADOS.md)
-- [Prompt para publicar a seção de cuidados na VPS](docs/PROMPT_CODEX_ATUALIZAR_CUIDADOS.md)
-- [Correção e orientação sobre validação e aprovação de perfis](docs/CORRECAO_VALIDACAO.md)
-- [Prompt para corrigir a validação e o acesso a perfis na VPS](docs/PROMPT_CODEX_CORRIGIR_VALIDACAO.md)
-- [Prompt para publicar a administração de bairros na VPS](docs/PROMPT_CODEX_ATUALIZAR_BAIRROS.md)
-- [Prompt para atualizar a data e o período das oportunidades na VPS](docs/PROMPT_CODEX_ATUALIZAR_OPORTUNIDADES.md)
-- [Prompt para publicar a busca de oportunidades na VPS](docs/PROMPT_CODEX_PUBLICAR_LISTA_OPORTUNIDADES.md)
-- [Prompt para publicar automaticamente oportunidades de clientes validados](docs/PROMPT_CODEX_PUBLICAR_OPORTUNIDADES_AUTOMATICAMENTE.md)
-- [Prompt para corrigir botões no próprio perfil e agenda](docs/PROMPT_CODEX_CORRIGIR_BOTOES_PERFIL_AGENDA.md)
-- [Prompt para publicar filtros de data e período](docs/PROMPT_CODEX_PUBLICAR_FILTROS_DISPONIBILIDADE.md)
+O projeto investiga se uma busca simples pelo celular ajuda profissionais a divulgar seu trabalho e moradores a encontrar atendimento. A proposta se relaciona ao **ODS 8 — Trabalho decente e crescimento econômico**. A atividade com a comunidade deve avaliar o uso da ferramenta. Número de cadastros e cliques não comprova contratação ou renda.
 
-Acesso público de leitura: é possível consultar os arquivos e baixar o projeto sem convite. Alterações no repositório continuam sob controle do proprietário. Não há credenciais administrativas públicas.
+1. **Sem cadastro:** abra [Encontrar diarista](https://tinir.com.br/diaristas/), escolha **Faxina residencial** e **Setor 09** e toque em **Buscar**. Comece sem data para ver perfis mesmo quando não há horários livres. Abra um perfil de teste, se disponível, e consulte a agenda.
+2. **Como profissional:** [Encontrar oportunidade](https://tinir.com.br/oportunidades/) explica o acesso. Os pedidos aparecem para profissionais que entram com perfil aprovado e publicado. Um cliente com participação validada pode publicar sem nova aprovação do pedido.
+3. **Para testar os dois lados:** siga o [guia de avaliação](docs/GUIA_TUTORES.md). Ele inclui validação, pedido de reserva, confirmação, conversa e testes locais. O repositório é público e não exige convite. Não há senha pública de acesso ao piloto.
+
+### Materiais do projeto
+
+- [Verificação técnica e limites do ensaio](docs/VERIFICACAO.md)
+- [Arquivos para apresentar e planejamento original](docs/apresentacao/) — abra os PDFs no GitHub ou baixe o projeto inteiro e abra `docs/apresentacao/index.html` no navegador.
+- [Como a agenda funciona](docs/AGENDA.md), [chat e moderação](docs/CHAT.md) e [cuidados para as duas partes](docs/CUIDADOS.md)
+
+O vídeo individual e as evidências da aplicação com a comunidade são entregues ao avaliador pelo relatório, com controle de acesso. O material público descreve o projeto e as tarefas propostas.
 
 ## Tecnologia
 
@@ -46,11 +35,9 @@ Acesso público de leitura: é possível consultar os arquivos e baixar o projet
 | Execução de produção | Docker Compose + Gunicorn + Apache como proxy reverso |
 | Arquivos estáticos | WhiteNoise |
 
-A versão demonstrada anteriormente no ChatGPT executa Python no navegador e armazena dados localmente. **Este repositório entrega a aplicação Django para execução no servidor**, com banco compartilhado e autenticação normal. Os controles de troca automática entre contas fictícias da demonstração não fazem parte da aplicação de produção.
-
 ## Agenda online
 
-Disponibilidade opcional por manhã/tarde, pedidos confirmados pelo profissional, dia inteiro, serviços combinados pelo WhatsApp, cancelamentos e cópia de disponibilidade semanal. A agenda começa privada e não preenchida. A consulta é pública quando habilitada; solicitações exigem conta. Veja [como usar](docs/AGENDA.md). A atualização no servidor usa uma migração aditiva e deve seguir o prompt específico.
+Disponibilidade opcional por manhã/tarde, pedidos confirmados pelo profissional, dia inteiro, contato pelo Tinir ou WhatsApp, cancelamentos e cópia de disponibilidade semanal. A agenda começa privada e não preenchida. A consulta é pública quando habilitada; solicitações exigem conta. Ao buscar por data ou período, apenas agendas públicas com disponibilidade entram no resultado. Dia inteiro exige manhã e tarde livres na mesma data. Veja [como usar](docs/AGENDA.md).
 
 ## Chat privado
 
@@ -80,7 +67,7 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Abra **http://127.0.0.1:8000/**. A administração fica em **http://127.0.0.1:8000/admin/**. Use o celular e a senha escolhidos ao criar o superusuário. `seed_catalog` cria somente serviços e bairros, sem contas ou dados de participantes.
+Abra **http://127.0.0.1:8000/**. A administração fica em **http://127.0.0.1:8000/admin/**. Na administração, informe o celular no formato armazenado (prefixo +55, DDD e número, sem espaços) e a senha que definiu. `seed_catalog` cria somente serviços e bairros, sem contas ou dados de participantes.
 
 No Windows/PowerShell, use `python -m venv .venv`, ative com `.venv\Scripts\Activate.ps1` e configure `$env:DJANGO_DEBUG="1"` e `$env:DJANGO_ALLOWED_HOSTS="127.0.0.1,localhost"` antes dos comandos `manage.py`.
 
@@ -96,7 +83,7 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-Os testes verificam aprovação de perfis, permissões de contato, edição de oportunidades, restrição de administradores, registro de login e ocultação de perfis. Usam dados fictícios em banco de teste isolado. A suíte também cobre agenda e conflitos: os testes de concorrência exigem PostgreSQL. O arquivo `compose.test.yaml` oferece um ambiente descartável separado da produção; consulte `docs/AGENDA.md`.
+Os testes verificam validação, permissões, publicação e filtros de oportunidades, bairros, registros de uso, consentimento e conversas. Usam dados fictícios em banco de teste isolado. A suíte também cobre agenda e conflitos: os testes de concorrência exigem PostgreSQL. O arquivo `compose.test.yaml` oferece um ambiente descartável separado da produção; consulte `docs/AGENDA.md`.
 
 ## Organização
 
@@ -120,4 +107,30 @@ Não versionar `.env`, senhas, banco de dados, logs, nomes/telefones de particip
 
 ## Deploy na VPS
 
-Use `Dockerfile` e `compose.yaml`, com aplicação e PostgreSQL em contêineres separados. O Apache do aaPanel mantém o HTTPS e o certificado existente. Siga o guia de deploy e o prompt do Codex; não copie o código Python para a raiz pública do domínio. O deploy não foi executado nesta etapa.
+Use `Dockerfile` e `compose.yaml`, com aplicação e PostgreSQL em contêineres separados. O Apache do aaPanel mantém o HTTPS e o certificado existente. Siga o guia de deploy e o prompt do Codex; não copie o código Python para a raiz pública do domínio. Os registros abaixo documentam etapas do desenvolvimento. Para avaliar o projeto, use o guia do tutor acima.
+
+<details>
+<summary>Documentação técnica e histórico das atualizações</summary>
+
+- [Instalação com Docker e aaPanel/Apache](docs/DEPLOY_AAPANEL.md)
+- [Prompt pronto para o Codex realizar o deploy](docs/PROMPT_CODEX_DEPLOY.md)
+- [Detalhes funcionais e operação do piloto](docs/OPERACAO.md)
+- [Agenda online: uso e operação](docs/AGENDA.md)
+- [Prompt para o Codex atualizar a VPS com a agenda](docs/PROMPT_CODEX_ATUALIZAR_AGENDA.md)
+- [Verificação técnica da agenda](docs/VERIFICACAO_AGENDA.md)
+- [Plano original da agenda](docs/PLANO_AGENDA.md)
+- [Chat privado: uso, validação e operação](docs/CHAT.md)
+- [Prompt para atualizar o chat na VPS](docs/PROMPT_CODEX_ATUALIZAR_CHAT.md)
+- [Verificação técnica do chat](docs/VERIFICACAO_CHAT.md)
+- [Cuidados para clientes e profissionais](docs/CUIDADOS.md)
+- [Prompt para publicar a seção de cuidados na VPS](docs/PROMPT_CODEX_ATUALIZAR_CUIDADOS.md)
+- [Correção e orientação sobre validação e aprovação de perfis](docs/CORRECAO_VALIDACAO.md)
+- [Prompt para corrigir a validação e o acesso a perfis na VPS](docs/PROMPT_CODEX_CORRIGIR_VALIDACAO.md)
+- [Prompt para publicar a administração de bairros na VPS](docs/PROMPT_CODEX_ATUALIZAR_BAIRROS.md)
+- [Prompt para atualizar a data e o período das oportunidades na VPS](docs/PROMPT_CODEX_ATUALIZAR_OPORTUNIDADES.md)
+- [Prompt para publicar a busca de oportunidades na VPS](docs/PROMPT_CODEX_PUBLICAR_LISTA_OPORTUNIDADES.md)
+- [Prompt para publicar automaticamente oportunidades de clientes validados](docs/PROMPT_CODEX_PUBLICAR_OPORTUNIDADES_AUTOMATICAMENTE.md)
+- [Prompt para corrigir botões no próprio perfil e agenda](docs/PROMPT_CODEX_CORRIGIR_BOTOES_PERFIL_AGENDA.md)
+- [Prompt para publicar filtros de data e período](docs/PROMPT_CODEX_PUBLICAR_FILTROS_DISPONIBILIDADE.md)
+
+</details>

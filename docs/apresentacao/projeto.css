@@ -1,2 +1,91 @@
-*{box-sizing:border-box}body{margin:0;background:#fffcf8;color:#302823;font:17px/1.55 system-ui,sans-serif}nav,footer{display:flex;align-items:center;justify-content:space-between;padding:15px clamp(15px,6vw,85px);gap:10px;border-bottom:1px solid #d9e5dd}nav a{color:#302823;text-decoration:none;font-size:14px;font-weight:700;margin-right:12px}nav .brand{font-size:30px;letter-spacing:-.08em}.slide{max-width:1040px;position:relative;margin:0 auto;padding:clamp(28px,6vh,65px) clamp(20px,5vw,75px);min-height:60vh}.folio,.eyebrow{font-size:12px;letter-spacing:.13em;font-weight:800;color:#a74628}.folio{margin-bottom:clamp(20px,5vh,50px);color:#75665e}.slide h1{font-size:clamp(41px,6vw,90px);letter-spacing:-.065em;line-height:1.02;margin:12px 0 22px;max-width:880px}.slide p{font-size:clamp(18px,2.2vw,28px);max-width:780px;line-height:1.4}.slide aside{border-left:4px solid #ffab35;padding-left:14px;font-size:15px;max-width:730px}.slide[hidden]{display:none}footer{border:0;justify-content:center;font-size:13px;gap:18px}button{font:inherit;font-weight:650;background:#302823;color:white;border:0;border-radius:8px;padding:9px 15px;cursor:pointer}button:disabled{opacity:.4;cursor:default}.doc{max-width:970px;margin:auto;padding:30px 24px 80px;overflow-wrap:anywhere}.doc h1,.doc h2{letter-spacing:-.04em;line-height:1.15}.doc h2{margin-top:38px}.doc table{display:block;overflow-x:auto;border-collapse:collapse;font-size:14px}.doc td,.doc th{border:1px solid #e3d1c1;padding:8px;text-align:left;vertical-align:top}.doc th{background:#fff0e2}.doc a{color:#a5371e}.doc blockquote{border-left:4px solid #ffab35;padding-left:12px;margin-left:0}.doc pre{white-space:pre-wrap}@media print{nav,footer{display:none}.slide,.slide[hidden]{display:block;min-height:0;break-after:page}.slide:last-child{break-after:auto}.doc{max-width:100%;padding:0}}
-nav .brand{display:block;position:relative;flex:none;width:154px;height:60px;overflow:hidden}nav .brand img{position:absolute;max-width:none;width:174px;height:auto;left:-10px;top:-17px;mix-blend-mode:multiply}.project-slogan{color:#b13720;font-weight:750!important;font-size:clamp(22px,3vw,36px)!important}.eyebrow{font-size:14px}@media(max-width:600px){nav{align-items:flex-start;flex-direction:column}nav div{display:flex;flex-wrap:wrap;gap:10px}nav a{margin-right:0}}
+* { box-sizing: border-box; }
+:root { --ink: #32251f; --rust: #ab341b; --paper: #fffcf8; --muted: #665449; --line: #e6d6c7; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 Arial, sans-serif; }
+a { color: var(--rust); text-underline-offset: .16em; }
+nav, footer { display: flex; align-items: center; justify-content: space-between; padding: 8px clamp(15px, 5vw, 85px); gap: 10px; border-bottom: 1px solid var(--line); }
+nav a { color: var(--ink); text-decoration: none; font-size: 15px; font-weight: bold; margin-right: 12px; }
+nav a:hover { text-decoration: underline; }
+nav .brand { display: block; flex: none; width: 130px; }
+nav .brand img, .wordmark, .runhead img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+footer { border: 0; justify-content: center; font-size: 15px; gap: 18px; padding: 14px 12px; }
+button { font: inherit; font-weight: bold; background: var(--ink); color: white; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+button:disabled { opacity: .48; cursor: default; }
+:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+
+/* Apresentação em tela e versão para projeção em PDF. */
+.slide { position: relative; display: flex; justify-content: center; flex-direction: column; max-width: 1280px; margin: auto; padding: clamp(30px, 6vh, 76px) 7%; min-height: min(720px, calc(100svh - 165px)); }
+.slide[hidden] { display: none; }
+.slide h1 { font-size: clamp(36px, 4.9vw, 62px); letter-spacing: -.046em; line-height: 1.065; margin: 0 0 .36em; text-wrap: balance; }
+.slide p, .slide ol { max-width: 33em; font-size: clamp(20px, 2.5vw, 32px); line-height: 1.34; margin: .32em 0; text-wrap: pretty; }
+.slide ol { padding-left: 1.2em; }
+.slide li { padding-left: .25em; margin: 0 0 .35em; }
+.slide li::marker, .slide strong { font-weight: bold; color: var(--rust); }
+.slide aside { border-left: 5px solid #f19824; padding-left: .8em; font-size: clamp(18px, 2vw, 26px); line-height: 1.36; margin-top: 1em; max-width: 36em; }
+.slide aside a { font-size: 1.28em; font-weight: bold; }
+.folio { font-size: 16px; font-weight: bold; letter-spacing: .08em; color: var(--rust); margin-bottom: 1.5em; }
+.cover { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; padding: 0; }
+.cover > div { align-self: center; padding: 4% 9% 7%; }
+.cover .wordmark { width: 48%; margin-left: -5%; margin-bottom: .7em; }
+.cover h1 { font-size: clamp(40px, 5.5vw, 76px); max-width: 9em; }
+.cover .project-slogan { color: var(--rust); font-weight: bold; }
+.cover .author { font-size: clamp(15px, 1.5vw, 20px); line-height: 1.5; margin-top: 2em; }
+.cover .author strong { color: var(--ink); }
+.cover figure { margin: 0; position: relative; }
+.cover figure img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 82% 50%; }
+.cover figcaption { position: absolute; bottom: 0; right: 0; font-size: 14px; background: var(--paper); color: var(--muted); padding: 4px 12px; }
+
+/* Textos de apoio e roteiro. */
+.doc { max-width: 970px; margin: auto; padding: 30px 24px 80px; overflow-wrap: anywhere; }
+.doc h1, .doc h2, .doc h3 { letter-spacing: -.025em; line-height: 1.15; }
+.doc h2 { margin-top: 38px; }
+.doc table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 15px; }
+.doc td, .doc th { border: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+.doc th { background: #fff0e2; }
+.doc blockquote { border-left: 4px solid #efa231; padding-left: 14px; margin-left: 0; margin-right: 0; }
+.doc pre { white-space: pre-wrap; }
+.handout nav { padding-block: 20px; }
+.handout .doc { max-width: 850px; }
+.leaf { background: #fff; padding: 4% 6% 6%; margin-bottom: 36px; border: 1px solid var(--line); }
+.leaf h1, .leaf h2 { font-size: clamp(30px, 4vw, 42px); margin: .4em 0; }
+.leaf h3 { color: var(--rust); margin: 1.2em 0 .45em; }
+.leaf ul, .leaf ol { padding-left: 1.25em; }
+.leaf p, .leaf ul, .leaf ol, .leaf blockquote { margin-block: .6em; }
+.leaf li { margin-block: .4em; }
+.leaf blockquote { background: #fff6e9; padding: .5em .85em; }
+.leaf blockquote p { margin: 0; }
+.runhead { display: flex; align-items: center; gap: 1em; font-size: .8em; color: var(--muted); font-weight: bold; border-bottom: 1px solid var(--line); }
+.runhead img { width: 94px; margin-left: -10px; }
+.runhead span { margin-left: auto; }
+@media screen and (max-width: 700px) {
+  nav { align-items: flex-start; flex-direction: column; }
+  nav div { display: flex; flex-wrap: wrap; gap: 12px; }
+  nav a { margin-right: 0; }
+  .cover { grid-template-columns: 1fr; }
+  .cover figure { min-height: 54vw; }
+  .cover .wordmark { display: none; }
+  .cover > div { padding-top: 30px; }
+  .cover .author { margin-top: 1em; }
+  .runhead { flex-wrap: wrap; gap: 4px; }
+  .runhead span { width: 100%; padding-bottom: 6px; }
+  .handout .doc { padding: 0; }
+}
+@media print {
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  nav, footer { display: none; }
+  .doc { max-width: 100%; padding: 0; }
+  .slide, .slide[hidden] { display: flex; min-height: 0; height: 7.5in; width: 100%; max-width: none; padding: 68px 92px; margin: 0; break-after: page; }
+  .slide.cover, .slide.cover[hidden] { display: grid; padding: 0; }
+  .slide:not(.cover) { background: var(--paper) url("../../static/market/brand/simbolo.webp") no-repeat 92px 91% / 52px auto; }
+  .slide:not(.cover) .folio { position: absolute; top: 55px; right: 90px; font-size: 14pt; }
+  .slide:not(.cover) h1 { font-size: 43pt; }
+  .slide:last-child, .leaf:last-child { break-after: auto; }
+  .handout { background: white; }
+  .handout .doc { max-width: 100%; font-size: 11.5pt; line-height: 1.32; }
+  .leaf { padding: 11mm 16mm 10mm; margin: 0; break-after: page; border: 0; }
+  .leaf h1, .leaf h2 { font-size: 25pt; margin: .55em 0; }
+  .leaf h3 { font-size: 14pt; margin: 1em 0 .4em; }
+  #p3 { font-size: 11pt; line-height: 1.26; }
+  #p3 h3 { margin-top: .85em; }
+  .leaf blockquote { padding: .5em .8em; }
+  .runhead { font-size: 10pt; }
+}

@@ -1,13 +1,13 @@
 # Tinir — piloto de serviços de limpeza em Ariquemes
 
-Base funcional em **Python, Django e PostgreSQL** para a Atividade Extensionista II. Código criado com apoio de IA e sujeito à revisão do responsável. A base implementa os fluxos principais de cadastro, moderação, busca, oportunidades e registro de ações identificadas. **Ainda não há participantes nem evidência de aplicação na comunidade.**
+Base funcional em **Python, Django e PostgreSQL** para a Atividade Extensionista II. Código criado com apoio de IA e sujeito à revisão do responsável. A base implementa os fluxos principais de cadastro, moderação, busca, oportunidades e registro de ações identificadas. Consulte o [guia de avaliação](GUIA_TUTORES.md) para reproduzir os fluxos. Os registros da comunidade ficam em acesso restrito.
 
 ## Preparar ambiente local
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.lock
 cp .env.example .env
 ```
 
@@ -47,7 +47,7 @@ Configurar `DJANGO_DEBUG=0`, chave secreta longa, `DJANGO_ALLOWED_HOSTS=tinir.co
 
 **Recuperação de acesso:** após confirmar a identidade da pessoa por canal já conhecido, o administrador seleciona uma conta na área de usuários e executa “Gerar link temporário para redefinir senha”. O link expira em uma hora e deixa de funcionar após a troca da senha. Não publique esse link nem o envie a número ainda não confirmado.
 
-**Antes de incluir usuários reais:** completar na página de privacidade o canal de suporte, a informação de retenção e a autorização para evidências; ensaiar backup e restauração; confirmar com a tutoria a aplicação totalmente online. O link do site e do código deve ser testado em sessão sem privilégios administrativos.
+**Antes de incluir usuários reais:** comunicar o canal de suporte e os prazos de guarda, conferir a página de privacidade e combinar as autorizações para evidências; ensaiar backup e restauração; confirmar com a tutoria a aplicação totalmente online. O link do site e do código deve ser testado em sessão sem privilégios administrativos.
 
 ## Organização
 

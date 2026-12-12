@@ -1,56 +1,39 @@
-# Guia para tutores — Tinir
+# Tinir | Guia do tutor
 
-## O que está disponível
+[Site do piloto](https://tinir.com.br/) · [Código e instalação](../README.md) · [Apresentação](apresentacao/Tinir_Meet.pdf) · [Roteiro do Google Meet](apresentacao/Roteiro_Meet_Tinir.pdf) · [Verificação técnica](VERIFICACAO.md)
 
-- Código da aplicação web em Python/Django, com identidade Tinir e slogan.
-- Migrações do banco, catálogo inicial de bairros/serviços e testes automatizados.
-- Apresentação, PRD e roteiro de aplicação em `docs/apresentacao`.
-- Instruções de execução local no README e de implantação em `DEPLOY_AAPANEL.md`.
+**Uarlen Almeida Lopes** — Atividade Extensionista II, CST em Análise e Desenvolvimento de Sistemas, UNINTER. Público: diaristas e pessoas que buscam serviços de limpeza em Ariquemes–RO.
 
-## Roteiro de avaliação funcional
+A proposta é facilitar a divulgação do trabalho e a busca pelo celular. Na atividade comunitária, a pergunta é observável: uma pessoa consegue encontrar alguém que atende o bairro e distinguir uma data livre de uma reserva confirmada? O roteiro prevê registrar também onde cada pessoa precisou de ajuda.
 
-1. Execute os comandos de instalação local do README e crie sua própria conta administrativa.
-2. Abra a página inicial e confira a busca, a ajuda e o cadastro.
-3. Cadastre uma conta fictícia como diarista e preencha serviços, bairros e disponibilidade. Use telefone de teste; não entre em contato com números fictícios.
-4. Verifique que o perfil aguarda aprovação e não aparece na busca pública.
-5. Na administração, aprove o perfil. Confirme que ele aparece nos filtros correspondentes.
-6. Cadastre uma conta fictícia como cliente e crie um pedido. Verifique o estado de análise.
-7. Aprove o pedido pela administração e consulte-o na área da diarista.
-8. Confira os registros em **Eventos de uso**: usuário, ação, data e horário. São acessíveis somente à administração.
-9. Use **Meus dados** para solicitar ocultação de um perfil e confirme a retirada imediata da busca.
-10. Execute `python manage.py test` para os cenários de permissão e consentimento.
+## Visita de três minutos, sem conta
 
-## Roteiro da agenda online
-
-1. Com uma conta de profissional e perfil aprovado, abra Minha área → Minha agenda.
-2. Informe manhã e tarde disponíveis para amanhã e ative a publicação em Configurações.
-3. Em janela anônima, consulte a disponibilidade; confirme que os dados de clientes não aparecem.
-4. Entre com uma conta fictícia de cliente e solicite dia inteiro. O pedido deve ficar aguardando confirmação.
-5. Volte ao profissional, confirme e verifique os dois períodos ocupados.
-6. Cancele pela conta do cliente. O profissional deve revisar a disponibilidade antes de liberar os períodos.
-7. Registre um serviço combinado diretamente e teste copiar a disponibilidade semanal sem duplicar reservas.
-8. Rode a suíte com PostgreSQL para executar também os testes simultâneos. Veja `AGENDA.md` e `VERIFICACAO_AGENDA.md`.
-
-Esses cenários usam dados fictícios em ambiente de avaliação. Não envie mensagens aos telefones de teste.
-
-## Roteiro do chat privado
-
-Habilite `TINIR_CHAT_ENABLED=1` somente no ambiente de avaliação preparado e confirme manualmente as duas contas fictícias pelo admin. A aprovação do perfil permanece separada. Siga o roteiro de [CHAT.md](CHAT.md): convite, aceite, mensagens dos dois lados, número oculto, compartilhamento opcional, bloqueio, denúncia e acontecimentos da agenda. O teste automatizado completo usa PostgreSQL; veja [VERIFICACAO_CHAT.md](VERIFICACAO_CHAT.md).
-
-Não há credenciais públicas. Use dados fictícios no teste local; na VPS, use apenas contas autorizadas e números controlados pelo responsável. Prints de conversas reais não devem ser publicados como demonstração.
-
-## Materiais de apresentação
-
-Os arquivos HTML podem ser lidos pelo código no GitHub. Para visualizar os slides localmente, na raiz do repositório execute `python -m http.server 8080` e abra `http://127.0.0.1:8080/docs/apresentacao/`. Isso serve apenas os documentos; execute o Django em uma segunda janela para testar os fluxos. Não exponha esse servidor de arquivos à internet.
-
-## Situação das evidências
-
-| Item | Situação |
+| Ação | O que verificar |
 | --- | --- |
-| Código-fonte para consulta | Disponível neste repositório |
-| Vídeo pessoal de desenvolvimento, até cinco minutos | Pendente de gravação pelo estudante |
-| Implantação em tinir.com.br | Pendente de execução e verificação no servidor |
-| Fotos, feedback e comprovação de uso pela comunidade | Coleta posterior, conforme informado pelo estudante |
-| Relatório final e links das evidências | Concluir após a aplicação real |
+| Abra [Encontrar diarista](https://tinir.com.br/diaristas/). Selecione **Faxina residencial**, **Setor 09** e **Buscar**, sem data. | Os perfis devem oferecer o serviço e atender o bairro. **Profissional Teste**, quando disponível, é uma demonstração. |
+| Abra **Ver perfil** e depois **Ver disponibilidade** em um perfil com agenda pública. | Confira os períodos de cada dia. **Não informado** não significa livre. A agenda pública não exibe nomes de clientes. |
+| Selecione uma data futura com manhã e tarde livres e filtre por **Dia inteiro**. | Os dois períodos precisam estar livres no mesmo dia. Se não houver resultado, use **Limpar filtros**. A disponibilidade muda com o uso. |
+| Visite [Encontrar oportunidade](https://tinir.com.br/oportunidades/), [Cuidados](https://tinir.com.br/cuidados/) e [Privacidade](https://tinir.com.br/privacidade/). | A lista de pedidos requer perfil profissional aprovado e publicado. As orientações de cuidado e privacidade são abertas. |
 
-Testes fictícios, imagem de IA e existência do código não substituem a comprovação da aplicação na comunidade. O repositório atende à consulta do material de desenvolvimento; os demais itens devem integrar a entrega acadêmica conforme o roteiro da disciplina.
+A visita termina aqui. Não é preciso solicitar serviços, enviar mensagens, divulgar o telefone ou ter acesso à administração. O código e os documentos podem ser lidos e baixados sem convite.
+
+## Avaliação completa em ambiente local
+
+Para reproduzir os cenários abaixo, siga o [README](../README.md#executar-localmente) numa instalação isolada. O catálogo inicial inclui bairros e serviços, sem usuários. Antes de iniciar o servidor, defina `TINIR_CHAT_ENABLED=1` no ambiente de teste se quiser avaliar as conversas. Use dados de ensaio, sem acionar o WhatsApp.
+
+1. **Contas.** Crie duas contas pela página de cadastro: **Cliente** e **Diarista**. Use sessões separadas e telefones de teste distintos do administrador local. Mantenha a administração em um terceiro perfil do navegador. Duas abas na mesma sessão compartilham o login.
+2. **Perfil.** Como diarista, selecione **Faxina residencial** e **Setor 09**, autorize a publicação do perfil e deixe o WhatsApp desmarcado. Até a aprovação, o perfil fica em análise e fora da busca. No [admin local de perfis](http://127.0.0.1:8000/admin/market/professionalprofile/), revise e use **Aprovar perfis selecionados**. Editar o perfil pela área profissional exige nova revisão.
+3. **Participação.** Em [Usuários](http://127.0.0.1:8000/admin/market/user/), use **Validar participante** para cada conta de ensaio sob seu controle. Identifique o procedimento como teste local. Aprovar o perfil não valida a conta. Não valide o administrador. Em produção, a organização precisa confirmar o controle do contato e a participação real.
+4. **Agenda.** Em **Minha área → Minha agenda → Informar disponibilidade**, escolha uma data de amanhã até 30 dias à frente, **Dia inteiro** e **Disponível**. Salve e ative **Configurações → Mostrar minha disponibilidade no perfil**. Ao ver seu próprio perfil, a diarista recebe opções de gestão em vez de contato consigo mesma.
+5. **Oportunidade.** Em **Minha área → Publicar oportunidade**, o cliente validado informa serviço, bairro, data, período e descrição. Ao salvar, o pedido entra automaticamente na busca. Entre como profissional e filtre em **Encontrar oportunidade**. Verifique a data e o período exatos. Ao encerrar a oportunidade na conta cliente, ela sai da lista. Publicar não reserva a agenda.
+6. **Conversa.** Com o chat ligado, o cliente abre o perfil e escolhe **Conversar pelo Tinir**. A primeira mensagem é um convite. Na conta profissional, abra **Conversas**, aceite e responda. Confirme a posição das mensagens e que o número continua oculto na conversa. O WhatsApp é independente. Para testar bloqueio e denúncia, siga [CHAT.md](CHAT.md) após os testes de reserva.
+7. **Reserva.** O cliente busca a data e **Dia inteiro**, abre **Ver disponibilidade** e envia o pedido. **Aguardando confirmação** ainda não ocupa a agenda. Em **Minha agenda → Pedidos**, a profissional confirma. Verifique **Reserva confirmada** em **Meus agendamentos** do cliente e os dois períodos ocupados. Se o cliente cancelar, a profissional deve revisar a disponibilidade. Veja [AGENDA.md](AGENDA.md).
+8. **Controle e privacidade.** No admin local, verifique que um bairro vinculado não pode ser excluído. Em [Eventos de uso](http://127.0.0.1:8000/admin/market/usageevent/), confira usuário, ação, data e horário de um acesso autenticado. Em **Meus dados**, peça a ocultação do perfil e confira sua saída da busca.
+
+Para executar os testes de concorrência, use o banco PostgreSQL descartável descrito em [Agenda: migração e testes](AGENDA.md#migração-e-testes). A suíte não precisa de credenciais do site.
+
+## Material para avaliação acadêmica
+
+- O [planejamento inicial](apresentacao/prd.html) registra hipóteses e decisões de outubro. O comportamento atual está descrito acima.
+- Para apresentar localmente, baixe e extraia o repositório completo e abra [index.html](apresentacao/index.html) no navegador. Use as setas do teclado. O [roteiro](apresentacao/kit.html) contém as falas do apresentador. Os PDFs no topo dispensam instalação.
+- O vídeo de desenvolvimento de até cinco minutos, a comprovação de aplicação com a comunidade e os resultados pertencem à entrega acadêmica. Os testes internos e a ilustração do site não comprovam participação externa. Os registros pessoais ficam fora do GitHub.

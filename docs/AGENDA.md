@@ -1,6 +1,6 @@
 # Agenda online — uso e operação
 
-Implementada em 28/11/2026. A implantação na VPS é uma etapa separada; use [o prompt de atualização](PROMPT_CODEX_ATUALIZAR_AGENDA.md).
+A agenda está disponível em perfis que autorizam sua publicação. O [registro da implantação inicial](PROMPT_CODEX_ATUALIZAR_AGENDA.md) é material de operação.
 
 ## Para o profissional
 
@@ -16,11 +16,11 @@ A agenda começa privada e todos os períodos começam sem informação. Editar 
 
 ## Para o cliente
 
-1. Abra um perfil com agenda pública e toque em **Ver disponibilidade**.
+1. Em **Encontrar diarista**, filtre por serviço e bairro. Com data ou período, **Ver disponibilidade** leva diretamente à agenda pública filtrada. Sem esses filtros, abra **Ver perfil** e depois **Ver disponibilidade**, se a agenda for pública.
 2. Escolha manhã, tarde ou dia inteiro. Para dia inteiro, os dois períodos precisam estar disponíveis.
 3. Entre ou crie sua conta; a data e os períodos escolhidos são preservados. Informe serviço e bairro, escolha se deseja compartilhar telefone e envie.
 4. Acompanhe em **Minha área → Meus agendamentos**. **Pedido enviado não é reserva confirmada.**
-5. Use **Conversar no WhatsApp** para revisar e enviar a mensagem. O Tinir não envia mensagens automaticamente nem garante que foram lidas.
+5. Se quiser, use **Conversar pelo Tinir** quando habilitado ou **Conversar no WhatsApp** se o contato estiver disponível. O Tinir não envia mensagens automaticamente nem garante que foram lidas.
 6. Quando o profissional aceitar, o estado muda para **Reserva confirmada**. Combine horário exato, valor, endereço e detalhes diretamente.
 
 Consultar a disponibilidade e usar o contato público não exige cadastro. Pedir, acompanhar ou cancelar uma reserva exige uma conta de cliente.
@@ -75,7 +75,7 @@ Registre a saída do primeiro comando antes da limpeza. O banco de testes não p
 
 ## Pendências fora da implementação
 
-- Implantar e verificar Docker/HTTPS na VPS com o prompt específico.
+- Antes de uma demonstração, conferir os horários disponíveis e o acesso das contas de ensaio no ambiente escolhido.
 - Validar linguagem, leitura ampliada e facilidade de uso com profissionais/clientes reais.
 - Completar canal de suporte e política de guarda do piloto antes da abertura a participantes.
 - Coletar feedback e demais evidências acadêmicas reais posteriormente.

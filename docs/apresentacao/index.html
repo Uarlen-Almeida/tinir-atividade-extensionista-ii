@@ -1,1 +1,75 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tinir · Apresentação do projeto</title><link rel="icon" type="image/png" href="../../static/market/brand/favicon.png"><link rel="stylesheet" href="projeto.css"><nav><a class="brand" href="http://127.0.0.1:8000/" aria-label="Tinir, página inicial"><img src="../../static/market/brand/logo-claro.webp" alt="Tinir" width="836" height="470"></a><div><a href="prd.html">PRD</a> <a href="kit.html">Roteiro</a> <a href="http://127.0.0.1:8000/">Testar o Tinir</a></div></nav><main id="deck"><section class="slide" id="s01" aria-label="Tela 01"><div class="folio">01 / 06</div><span class="eyebrow">ATIVIDADE EXTENSIONISTA II</span><h1>O trabalho de quem cuida de Ariquemes.</h1><p class="project-slogan">Deixe tudo tinindo de bom!!!</p><p>Tinir é um site gratuito para aproximar diaristas e pessoas que precisam de serviços de limpeza.</p><aside>Ariquemes, Rondônia · Análise e Desenvolvimento de Sistemas</aside></section><section class="slide" id="s02" aria-label="Tela 02"><div class="folio">02 / 06</div><span class="eyebrow">O PROBLEMA</span><h1>Indicações se perdem nas conversas.</h1><p>A hipótese do projeto é que fica mais fácil encontrar ajuda quando serviços, bairros e disponibilidade aparecem no mesmo perfil.</p><aside>A escutar no piloto: como clientes e profissionais se encontram hoje?</aside></section><section class="slide" id="s03" aria-label="Tela 03"><div class="folio">03 / 06</div><span class="eyebrow">NA PRÁTICA</span><h1>Uma busca que termina em conversa.</h1><p>O cliente escolhe o serviço e o bairro, abre o perfil e decide se quer conversar pelo WhatsApp. Preço e horário são combinados diretamente.</p><aside>Demonstração: procure Faxina residencial no Setor 09 e abra o perfil de exemplo.</aside></section><section class="slide" id="s04" aria-label="Tela 04"><div class="folio">04 / 06</div><span class="eyebrow">DO OUTRO LADO</span><h1>A diarista também pode encontrar pedidos.</h1><p>O cliente descreve a necessidade. A administração revisa o pedido. Depois da publicação, a diarista pode consultá-lo em sua área.</p><aside>Demonstração: alterne entre Cliente, Administração e Diarista no menu Acessos de teste.</aside></section><section class="slide" id="s05" aria-label="Tela 05"><div class="folio">05 / 06</div><span class="eyebrow">COMO FOI FEITO</span><h1>O mesmo código atende os três papéis.</h1><p>O Tinir usa Python e Django. Neste teste, cada navegador guarda seu próprio banco SQLite. O piloto com vários usuários prevê servidor Django e PostgreSQL.</p><aside>O domínio previsto é tinir.com.br. Esta versão privada é para testar os fluxos.</aside></section><section class="slide" id="s06" aria-label="Tela 06"><div class="folio">06 / 06</div><span class="eyebrow">PRÓXIMO PASSO</span><h1>O que faltou para você usar o Tinir?</h1><p>Na aplicação com a comunidade, cada participante recebe uma tarefa. A observação e o feedback vão mostrar onde a busca, o cadastro ou a moderação precisam mudar.</p><aside>Registre apenas atividades realizadas. Cadastros fictícios não comprovam participação da comunidade.</aside></section></main><footer><button id="prev">Anterior</button><span id="pos" aria-live="polite"></span><button id="next">Próximo</button></footer><script src="slides.js"></script></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tinir | Encontro com a comunidade de Ariquemes</title>
+  <link rel="icon" type="image/png" href="../../static/market/brand/favicon.png">
+  <link rel="stylesheet" href="projeto.css">
+  <style>@page { size: 13.333333in 7.5in; margin: 0; }</style>
+</head>
+<body class="talk">
+<nav aria-label="Materiais do projeto">
+  <a class="brand" href="https://tinir.com.br/" aria-label="Tinir, página inicial"><img src="../../static/market/brand/logo-claro.webp" alt="Tinir" width="836" height="470"></a>
+  <div><a href="prd.html">Plano original</a> <a href="kit.html">Roteiro</a> <a href="https://tinir.com.br/">Abrir o Tinir</a></div>
+</nav>
+<main id="deck">
+  <section class="slide cover" id="s01" aria-labelledby="title1">
+    <div>
+      <img class="wordmark" src="../../static/market/brand/logo-claro.webp" alt="Tinir">
+      <h1 id="title1">Diaristas e clientes de Ariquemes</h1>
+      <p class="project-slogan">Deixe tudo tinindo de bom!!!</p>
+      <p class="author"><strong>Uarlen Almeida Lopes</strong><br>Atividade Extensionista II<br>Análise e Desenvolvimento de Sistemas, UNINTER</p>
+    </div>
+    <figure>
+      <img src="../../static/market/brand/diarista-cozinha.webp" alt="Ilustração de uma diarista limpando uma bancada de cozinha">
+      <figcaption>Imagem ilustrativa gerada por IA</figcaption>
+    </figure>
+  </section>
+  <section class="slide" id="s02" aria-labelledby="title2">
+    <div class="folio">02 / 06</div>
+    <h1 id="title2">Quem atende no meu bairro?</h1>
+    <p>Imagine que você precisa de uma faxina no Setor 09 amanhã de manhã. Como descobriria quem tem esse horário livre?</p>
+    <p>Se você faz diárias, como avisa aos clientes que surgiu uma vaga?</p>
+    <aside>O Tinir é gratuito e não cobra comissão. Cliente e diarista combinam o serviço diretamente.</aside>
+  </section>
+  <section class="slide" id="s03" aria-labelledby="title3">
+    <div class="folio">03 / 06</div>
+    <h1 id="title3">Como consultar a agenda</h1>
+    <ol>
+      <li>Em <strong>Encontrar diarista</strong>, escolha o serviço e o bairro.</li>
+      <li>Abra o perfil e toque em <strong>Ver disponibilidade</strong>.</li>
+      <li>Escolha a data e o período. Para o dia inteiro, a manhã e a tarde precisam estar livres.</li>
+    </ol>
+    <aside>A reserva só vale quando a profissional confirma o pedido.</aside>
+  </section>
+  <section class="slide" id="s04" aria-labelledby="title4">
+    <div class="folio">04 / 06</div>
+    <h1 id="title4">Onde encontrar pedidos de serviço</h1>
+    <p><strong>Quem precisa de ajuda</strong> pode publicar uma oportunidade com serviço, bairro, data e período. O pedido aparece assim que o cliente com conta validada salva o formulário.</p>
+    <p><strong>Quem faz diárias</strong> entra com o perfil aprovado e publicado e abre <strong>Encontrar oportunidade</strong>.</p>
+    <aside>Publicar uma oportunidade deixa a agenda livre. A reserva é um passo separado.</aside>
+  </section>
+  <section class="slide" id="s05" aria-labelledby="title5">
+    <div class="folio">05 / 06</div>
+    <h1 id="title5">Cuidados antes da primeira visita</h1>
+    <p>No chat do Tinir, participantes validados podem conversar sem mostrar o telefone. O WhatsApp é opcional.</p>
+    <p>Combinem as tarefas, o preço e o horário por escrito. Evitem pagamentos antecipados e preservem a rotina da casa.</p>
+    <aside>Quem recebe deve estar presente. Quem vai trabalhar pode avisar alguém de confiança sobre a visita.</aside>
+  </section>
+  <section class="slide" id="s06" aria-labelledby="title6">
+    <div class="folio">06 / 06</div>
+    <h1 id="title6">Agora é a sua vez</h1>
+    <p>Procure uma faxina residencial no Setor 09. Onde você olharia para saber se há uma tarde livre?</p>
+    <p>Para este teste, basta consultar. Volte à reunião e conte onde teve dúvida e o que mudaria.</p>
+    <aside><a href="https://tinir.com.br/diaristas/">tinir.com.br/diaristas/</a></aside>
+  </section>
+</main>
+<footer>
+  <button id="prev" type="button">Anterior</button>
+  <span id="pos" aria-live="polite"></span>
+  <button id="next" type="button">Próximo</button>
+</footer>
+<script src="slides.js"></script>
+</body>
+</html>
