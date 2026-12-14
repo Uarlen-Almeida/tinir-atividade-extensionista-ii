@@ -1,6 +1,7 @@
 from datetime import timedelta
 from urllib.parse import quote, urlencode
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -99,6 +100,9 @@ def register(request):
         next_url = ""
     if request.user.is_authenticated:
         return redirect(next_url or "dashboard")
+    if not settings.TINIR_REGISTRATION_OPEN:
+        return render(request, "market/register.html", {"registration_closed": True, "next": next_url},
+                      status=403 if request.method == "POST" else 200)
     form = RegisterForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
