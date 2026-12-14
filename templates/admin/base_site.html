@@ -1,0 +1,50 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}{% if cl and current_item %}{{ current_item.name }} | {{ site_title }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block responsive %}
+  {{ block.super }}
+  <link rel="icon" href="{% static 'market/brand/favicon.png' %}">
+  {% if has_permission and not is_popup %}
+    <link rel="stylesheet" href="{% static 'tinir_admin/panel.css' %}">
+    <script src="{% static 'tinir_admin/menu.js' %}" defer></script>
+  {% endif %}
+{% endblock %}
+
+{% block header %}
+  {% if has_permission %}
+    {% static 'tinir_admin/icons.svg' as icons %}
+    <header class="tn-top">
+      <button type="button" class="tn-button" id="tn-toggle" aria-controls="tn-menu" aria-expanded="true" aria-label="Recolher menu">
+        <svg aria-hidden="true"><use href="{{ icons }}#panel"/></svg>
+      </button>
+      <nav class="tn-path" aria-label="Caminho da página">
+        <a href="{% url 'admin:index' %}">Administração</a>
+        {% if current_item %}
+          <svg aria-hidden="true"><use href="{{ icons }}#next"/></svg>
+          <a href="{{ current_item.url }}">{{ current_item.name }}</a>
+        {% endif %}
+      </nav>
+      {% if site_url %}
+        <a class="tn-site" href="{{ site_url }}" target="_blank" rel="noopener" aria-label="Ver site em nova aba">
+          <span>Ver site</span><svg aria-hidden="true"><use href="{{ icons }}#external"/></svg>
+        </a>
+      {% endif %}
+      {% include "admin/color_theme_toggle.html" %}
+      <div class="tn-identity">
+        <span class="tn-avatar" aria-hidden="true">{{ user.full_name|first|upper }}</span>
+        <span>{{ user.get_short_name }}</span>
+      </div>
+    </header>
+    {% include 'admin/tinir_menu.html' %}
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock %}
+
+{% block nav-breadcrumbs %}{% if not has_permission %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block content_title %}
+  {% if cl and current_item %}<h1>{{ current_item.name }}</h1>{% else %}{{ block.super }}{% endif %}
+{% endblock %}

@@ -1,0 +1,52 @@
+{% load static %}
+<div id="tn-shade" hidden></div>
+<aside id="tn-menu" aria-label="Menu administrativo">
+  <div class="tn-brand">
+    <a href="{% url 'admin:index' %}" aria-label="Tinir, visão geral">
+      <img src="{% static 'market/brand/logo-claro.webp' %}" alt="Tinir">
+    </a>
+    <button type="button" class="tn-button" id="tn-close" aria-label="Fechar menu">
+      <svg aria-hidden="true"><use href="{{ icons }}#close"/></svg>
+    </button>
+  </div>
+  <nav class="tn-sections" aria-label="Navegação principal">
+    {% if show_menu_search %}
+      <label class="tn-search" hidden>
+        <svg aria-hidden="true"><use href="{{ icons }}#search"/></svg>
+        <input type="search" aria-label="Buscar no menu" placeholder="Buscar no menu" autocomplete="off">
+      </label>
+    {% endif %}
+    <a class="tn-link" href="{% url 'admin:index' %}" {% if request.resolver_match.url_name == 'index' %}aria-current="page"{% endif %}>
+      <svg aria-hidden="true"><use href="{{ icons }}#grid"/></svg>Visão geral
+    </a>
+    {% for name, items in menu_sections.items %}
+      <details class="tn-section" open>
+        <summary>{{ name }}<svg aria-hidden="true"><use href="{{ icons }}#down"/></svg></summary>
+        {% for item in items %}
+          <div class="tn-row">
+            <a class="tn-link" href="{{ item.url }}" {% if item.current %}aria-current="page"{% endif %}>
+              <svg aria-hidden="true"><use href="{{ icons }}#{{ item.icon }}"/></svg>{{ item.name }}
+            </a>
+            {% if item.add_url and item.admin_url %}
+              <a href="{{ item.add_url }}" class="tn-button tn-add" title="Adicionar: {{ item.name }}" aria-label="Adicionar: {{ item.name }}">
+                <svg aria-hidden="true"><use href="{{ icons }}#plus"/></svg>
+              </a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </details>
+    {% endfor %}
+    <p class="tn-empty" role="status" hidden>Nenhum item encontrado.</p>
+  </nav>
+  <div class="tn-account">
+    {% if user.has_usable_password %}
+      <a class="tn-link" href="{% url 'admin:password_change' %}" {% if request.resolver_match.url_name == 'password_change' %}aria-current="page"{% endif %}>
+        <svg aria-hidden="true"><use href="{{ icons }}#key"/></svg>Alterar senha
+      </a>
+    {% endif %}
+    <form method="post" action="{% url 'admin:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="tn-link"><svg aria-hidden="true"><use href="{{ icons }}#exit"/></svg>Sair</button>
+    </form>
+  </div>
+</aside>

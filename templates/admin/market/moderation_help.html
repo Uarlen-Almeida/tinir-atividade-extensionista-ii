@@ -1,5 +1,5 @@
-<section class="module" aria-labelledby="moderation-help-title">
-  <h2 id="moderation-help-title">O que precisa ser revisado?</h2>
+<details class="tn-help">
+  <summary>O que precisa ser revisado?</summary>
   <p><strong>Participação no piloto:</strong> em Usuários, selecione a conta do cliente ou profissional e use Validar participante para registrar a confirmação do contato e da participação. Contas administrativas não precisam dessa validação.</p>
   <p><strong>Oportunidades:</strong> os pedidos de clientes validados entram na busca automaticamente. Depois de validar um cliente, pedidos pendentes com data vigente também são publicados.</p>
   {% if perms.market.view_opportunity or perms.market.change_opportunity %}
@@ -12,4 +12,4 @@
   {% else %}
     <p>Se Perfis profissionais não aparece no menu, peça ao responsável pela administração para conferir as permissões específicas de visualizar e alterar perfis profissionais.</p>
   {% endif %}
-</section>
+</details>

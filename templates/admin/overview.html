@@ -1,0 +1,56 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content_title %}
+  <div class="tn-heading">
+    <h1>{{ title }}</h1>
+    <span><svg aria-hidden="true"><use href="{% static 'tinir_admin/icons.svg' %}#calendar"/></svg>{% now "j \d\e F \d\e Y" %}</span>
+  </div>
+{% endblock %}
+
+{% block content %}
+  {% static 'tinir_admin/icons.svg' as icons %}
+  {% if cards %}
+    <section class="tn-stats" aria-label="Resumo da administração">
+      {% for card in cards %}
+        <a class="tn-card" href="{{ card.url }}">
+          <span class="tn-symbol tn-{{ card.color }}"><svg aria-hidden="true"><use href="{{ icons }}#{{ card.icon }}"/></svg></span>
+          <span>{{ card.label }}<strong>{{ card.count }}</strong></span>
+          <svg class="tn-forward" aria-hidden="true"><use href="{{ icons }}#next"/></svg>
+        </a>
+      {% endfor %}
+    </section>
+  {% elif not menu_sections %}
+    <p>Esta conta ainda não tem acesso aos cadastros da administração.</p>
+  {% else %}
+    <p>Abra o menu para acessar as opções disponíveis para sua conta.</p>
+  {% endif %}
+
+  <section class="tn-recent" aria-labelledby="tn-recent-title">
+    <h2 id="tn-recent-title"><svg aria-hidden="true"><use href="{{ icons }}#history"/></svg>Minhas ações recentes</h2>
+    {% if recent %}
+      <table aria-labelledby="tn-recent-title">
+        <thead><tr><th>Registro</th><th>Seção</th><th>Ação</th><th>Data e hora</th></tr></thead>
+        <tbody>
+          {% for entry, item in recent %}
+            <tr>
+              <th scope="row">
+                {% if entry.is_deletion or not entry.get_admin_url %}{{ entry.object_repr }}
+                {% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}
+              </th>
+              <td>{{ item.name }}</td>
+              <td>
+                {% if entry.is_addition %}<span class="tn-status tn-green">Inclusão</span>
+                {% elif entry.is_change %}<span class="tn-status tn-blue">Alteração</span>
+                {% else %}<span class="tn-status tn-red">Exclusão</span>{% endif %}
+              </td>
+              <td><time datetime="{{ entry.action_time|date:'c' }}">{{ entry.action_time|date:"d/m/Y · H:i" }}</time></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="tn-empty">Suas próximas inclusões, alterações e exclusões aparecerão aqui.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -49,6 +49,12 @@ Por padrão, `TINIR_CHAT_ENABLED=0`. Para avaliação local, configure `TINIR_CH
 
 Página pública em `/cuidados/`, acessível sem cadastro e mesmo com o chat pausado. Traz orientações para clientes e profissionais sobre pagamentos, privacidade, primeira visita, condições de trabalho e denúncia. Há acesso pelo menu, rodapé, início, ajuda, perfil, agendamento e chat. Não coleta dados nem exige aceite obrigatório. Veja [escopo e referências](docs/CUIDADOS.md).
 
+## Administração
+
+Em `/admin/`, a **Visão geral** traz atalhos para as listas e o histórico de quem entrou. Por exemplo, selecione **Perfis em análise** para revisar um cadastro ou use **Cadastros → Bairros** para editar os bairros. O botão **+** abre a inclusão quando permitida. Cada conta vê apenas as opções autorizadas. No celular, toque no botão do canto superior esquerdo para abrir o menu.
+
+Prévias com dados fictícios: [painel no computador](docs/admin/painel.png) · [menu no celular](docs/admin/menu-celular.png).
+
 ## Executar localmente
 
 Pré-requisitos: Git e Python 3.12. No Linux/macOS:
@@ -93,6 +99,7 @@ Os testes verificam validação, permissões, publicação e filtros de oportuni
 | `market/` | Modelos, formulários, telas, administração e testes |
 | `messaging/` | Chat, validação, moderação, retenção e testes |
 | `templates/messaging/` e `static/messaging/` | Interface responsiva das conversas |
+| `config/admin.py`, `templates/admin/` e `static/tinir_admin/` | Painel e menu lateral da administração |
 | `market/migrations/` | Estrutura versionada do banco |
 | `templates/market/` | Páginas do sistema |
 | `static/market/` | CSS, marca, favicon e banner |
@@ -132,5 +139,6 @@ Use `Dockerfile` e `compose.yaml`, com aplicação e PostgreSQL em contêineres 
 - [Prompt para publicar automaticamente oportunidades de clientes validados](docs/PROMPT_CODEX_PUBLICAR_OPORTUNIDADES_AUTOMATICAMENTE.md)
 - [Prompt para corrigir botões no próprio perfil e agenda](docs/PROMPT_CODEX_CORRIGIR_BOTOES_PERFIL_AGENDA.md)
 - [Prompt para publicar filtros de data e período](docs/PROMPT_CODEX_PUBLICAR_FILTROS_DISPONIBILIDADE.md)
+- [Prompt para publicar o menu lateral da administração](docs/PROMPT_CODEX_ATUALIZAR_MENU_ADMIN.md)
 
 </details>

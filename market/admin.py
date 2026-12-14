@@ -304,6 +304,3 @@ class NeighborhoodAdmin(admin.ModelAdmin):
             return [], {}, set(), blockers
         return super().get_deleted_objects(objs, request)
 
-
-admin.site.site_header = "Tinir — administração"
-
