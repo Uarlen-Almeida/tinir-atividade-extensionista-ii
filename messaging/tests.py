@@ -191,6 +191,51 @@ class ChatTests(ChatFixtures, TestCase):
         item.refresh_from_db();self.assertIsNone(item.contact_consent_at)
         self.client.force_login(self.pro);self.assertNotContains(self.client.get(self.url('booking_detail',item.pk)),self.customer.phone.lstrip('+'))
 
+    def test_booking_allows_intro_but_not_sharing_until_accepted(self):
+        self.request()
+        c = Conversation.objects.get()
+        self.client.force_login(self.customer)
+        page = self.client.get(self.url('chat_detail', c.pk))
+        self.assertTrue(page.context['chat_state']['can_send'])
+        self.assertContains(page, 'hidden id="share-form"')
+        self.assertFalse(self.client.get(self.url('chat_feed', c.pk)).json()['state']['can_share'])
+        with self.assertRaises(ValidationError):
+            services.act(self.customer, c.pk, 'share')
+        services.act(self.pro, c.pk, 'accept')
+        self.assertTrue(self.client.get(self.url('chat_feed', c.pk)).json()['state']['can_share'])
+        self.assertNotContains(self.client.get(self.url('chat_detail', c.pk)), 'hidden id="share-form"')
+
+    def test_booking_starts_fresh_after_expiry_before_purge(self):
+        old = self.conversation()
+        services.act(self.pro, old.pk, 'share')
+        Conversation.objects.filter(pk=old.pk).update(retain_until=timezone.now()-timedelta(days=1))
+        booking = self.request()
+        fresh = services.visible_to(self.customer).get()
+        self.assertNotEqual(fresh.pk, old.pk)
+        self.assertEqual(fresh.status, Conversation.Status.PENDING)
+        self.assertFalse(fresh.professional_share_phone)
+        self.assertEqual(fresh.messages.get().booking_id, booking.pk)
+        self.assertFalse(Message.objects.filter(conversation_id=old.pk).exists())
+        self.assertTrue(Audit.objects.filter(action='expired_conversation_removed', conversation_id=old.pk).exists())
+
+    def test_booking_keeps_expired_conversation_with_pending_report(self):
+        old = self.conversation()
+        reported = old.messages.get(kind='text')
+        report = services.report(self.pro, old.pk, reported.pk, 'other')
+        Conversation.objects.filter(pk=old.pk).update(retain_until=timezone.now()-timedelta(days=1))
+        booking = self.request()
+        self.assertTrue(old.messages.filter(booking=booking).exists())
+        self.assertEqual(Report.objects.get(pk=report.pk).message_id, reported.pk)
+
+    def test_blocked_cancellation_does_not_revive_expired_chat(self):
+        booking = self.request()
+        old = Conversation.objects.get()
+        services.act(self.customer, old.pk, 'block')
+        Conversation.objects.filter(pk=old.pk).update(retain_until=timezone.now()-timedelta(days=1))
+        agenda.change_booking(self.customer, booking.pk, 'cancel')
+        self.assertFalse(services.visible_to(self.customer).exists())
+        self.assertEqual(Booking.objects.get(pk=booking.pk).status, Booking.Status.CANCELLED)
+
     def test_unverified_accounts_do_not_get_chat_or_booking_through_direct_post(self):
         services.verify_participant(self.admin,self.customer.pk,'','Teste',revoke=True)
         with self.assertRaises(ValidationError):self.request()
@@ -281,7 +326,7 @@ class ChatTests(ChatFixtures, TestCase):
         opportunity=Opportunity.objects.create(client=self.customer,service=self.service,neighborhood=self.area,period='Amanhã',status='approved',allow_contact=False)
         self.client.force_login(self.pro)
         url=self.url('chat_start','oportunidade',opportunity.pk)
-        self.assertEqual(self.client.get(url).status_code,200)
+        self.assertContains(self.client.get(url), 'Fale com ' + self.customer.full_name)
         self.assertEqual(self.client.post(url,{'body':'Posso ajudar?','key':uuid.uuid4()}).status_code,302)
         c=Conversation.objects.get()
         services.act(self.customer,c.pk,'accept')
@@ -326,6 +371,15 @@ class ChatConcurrencyTests(ChatFixtures, TransactionTestCase):
         self.parallel(lambda:agenda.change_booking(self.pro,item.pk,'confirm'),lambda:services.send(self.customer,c.pk,'Obrigada',uuid.uuid4()))
         item.refresh_from_db();self.assertEqual(item.status,'confirmed')
         self.assertEqual(c.messages.filter(event_key=f'booking:{item.pk}:confirmed').count(),1)
+
+    def test_booking_racing_with_purge_keeps_only_the_new_event(self):
+        old = self.conversation()
+        Conversation.objects.filter(pk=old.pk).update(retain_until=timezone.now()-timedelta(days=1))
+        booking, _ = self.parallel(self.request, lambda: call_command('purge_chat', execute=True, stdout=io.StringIO()))
+        fresh = Conversation.objects.get()
+        self.assertNotEqual(fresh.pk, old.pk)
+        self.assertEqual(fresh.messages.get().booking_id, booking.pk)
+        self.assertEqual(Audit.objects.filter(action='expired_conversation_removed', conversation_id=old.pk).count(), 1)
 
     def test_block_races_with_send_without_later_messages(self):
         c=self.conversation()

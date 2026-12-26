@@ -10,8 +10,11 @@ from .models import Neighborhood, Opportunity, PrivacyRequest, ProfessionalProfi
 from .services.agenda import AGENDA_HORIZON_DAYS
 
 
+PHONE_INPUT_LENGTH = 20
+
+
 class RegisterForm(UserCreationForm):
-    phone = forms.CharField(label="Celular com DDD", max_length=20)
+    phone = forms.CharField(label="Celular com DDD", max_length=PHONE_INPUT_LENGTH)
     role = forms.ChoiceField(
         label="Quero usar o Tinir como",
         choices=[(User.Role.PROFESSIONAL, "Diarista"), (User.Role.CLIENT, "Cliente")],
@@ -42,7 +45,16 @@ class RegisterForm(UserCreationForm):
 
 
 class PhoneAuthenticationForm(AuthenticationForm):
-    username = forms.CharField(label="Celular com DDD")
+    username = forms.CharField(
+        label="Celular com DDD", max_length=PHONE_INPUT_LENGTH,
+        widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "username"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # AuthenticationForm usa o tamanho do número já normalizado, sem a máscara.
+        phone = self.fields["username"]
+        phone.max_length = phone.widget.attrs["maxlength"] = PHONE_INPUT_LENGTH
 
     def clean_username(self):
         try:

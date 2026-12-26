@@ -4,7 +4,7 @@ import uuid
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, router, transaction
 from django.utils import timezone
 
 
@@ -62,15 +62,42 @@ class User(AbstractUser):
         return bool(self.is_active and self.contact_verified_at and self.pilot_verified_at)
 
     def save(self, *args, **kwargs):
-        if self.pk:
-            old = type(self).objects.filter(pk=self.pk).values("phone", "full_name", "role").first()
-            watched = set(old or {}) & set(kwargs.get("update_fields") or (old or {}))
+        watched = {"phone", "full_name", "role"}
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = set(kwargs["update_fields"])
+            watched &= kwargs["update_fields"]
+        if not self.pk or not watched:
+            return super().save(*args, **kwargs)
+
+        using = kwargs.get("using") or router.db_for_write(type(self), instance=self)
+        # A troca do número e a retirada das autorizações são uma única operação.
+        with transaction.atomic(using=using):
+            old = (type(self).objects.using(using).select_for_update(no_key=True)
+                   .filter(pk=self.pk).values(*watched).first())
+            if "phone" in watched:
+                self.phone = normalize_phone(self.phone)
             if old and any(old[key] != getattr(self, key) for key in watched):
                 self.contact_verified_at = self.pilot_verified_at = self.pilot_verified_by = None
                 self.verification_method = ""
                 if kwargs.get("update_fields") is not None:
-                    kwargs["update_fields"] = set(kwargs["update_fields"]) | {"contact_verified_at", "pilot_verified_at", "pilot_verified_by", "verification_method"}
-        super().save(*args, **kwargs)
+                    kwargs["update_fields"].update({
+                        "contact_verified_at", "pilot_verified_at", "pilot_verified_by", "verification_method",
+                    })
+            super().save(*args, **kwargs)
+            if old and "phone" in watched and old["phone"] != self.phone:
+                self._revoke_phone_consent(using)
+
+    def _revoke_phone_consent(self, using):
+        ProfessionalProfile.objects.using(using).filter(user=self, publish_phone=True).update(publish_phone=False)
+        Opportunity.objects.using(using).filter(client=self, allow_contact=True).update(allow_contact=False)
+        Booking.objects.using(using).filter(client=self, contact_consent_at__isnull=False).update(contact_consent_at=None)
+        # Mesmo voltando ao número anterior, é necessário compartilhá-lo novamente.
+        self.client_conversations.using(using).filter(client_share_phone=True).update(
+            client_share_phone=False, client_shared_number="",
+        )
+        self.professional_conversations.using(using).filter(professional_share_phone=True).update(
+            professional_share_phone=False, professional_shared_number="",
+        )
 
     USERNAME_FIELD = "phone"
     REQUIRED_FIELDS = ["full_name"]

@@ -79,6 +79,21 @@ No Windows/PowerShell, use `python -m venv .venv`, ative com `.venv\Scripts\Acti
 
 `.env.example` é um modelo de configuração. A aplicação não lê `.env` automaticamente; as variáveis precisam estar no ambiente. O modo local usa uma chave de desenvolvimento, inválida para uso público. A produção exige chave própria, `DEBUG=0` e PostgreSQL.
 
+## Ensaio da live
+
+Para simular uma reserva sem alterar a agenda pública, use um computador com Python 3.12, o repositório atualizado e as dependências de `requirements.lock` instaladas no ambiente virtual. Na raiz do projeto, execute:
+
+```bash
+python ensaio_live.py
+```
+
+1. O terminal mostra os dois celulares fictícios e senhas aleatórias. Abra [o ensaio](http://127.0.0.1:8001/) em uma janela normal e em outra privativa. Confira a faixa **Ensaio local** nas duas. Entre como cliente e como diarista, uma conta por janela. Compartilhe apenas a aba da apresentação depois do login.
+2. Para testar o chat, publique uma oportunidade como cliente. Na janela da diarista, abra **Encontrar oportunidade** e inicie a conversa. Volte ao cliente, aceite o convite, responda e encerre a oportunidade. Use somente dados fictícios e não compartilhe telefones.
+3. Como cliente, procure **Faxina residencial** no **Setor 09**. Amanhã só há vaga de manhã. Depois de amanhã, solicite **Dia inteiro**. Enquanto aguarda, a vaga segue visível.
+4. Como diarista, abra **Minha agenda → Pedidos** e confirme. Volte à janela do cliente, confira a reserva e cancele. A diarista precisa revisar os períodos para liberá-los.
+
+Use **Ctrl+C** para encerrar. A cada execução, o ensaio usa um novo SQLite temporário e novas senhas. Ele roda apenas em `127.0.0.1:8001`, com chat ligado e cadastros fechados, e não faz parte da imagem Docker. A demonstração não substitui a participação real da comunidade.
+
 ## Testes
 
 No ambiente virtual e com `DJANGO_DEBUG=1`:
@@ -86,7 +101,8 @@ No ambiente virtual e com `DJANGO_DEBUG=1`:
 ```bash
 python manage.py check
 python manage.py makemigrations --check --dry-run
-python manage.py test
+TINIR_CHAT_ENABLED=0 python manage.py test
+TINIR_CHAT_ENABLED=1 python manage.py test
 ```
 
 Os testes verificam validação, permissões, publicação e filtros de oportunidades, bairros, registros de uso, consentimento e conversas. Usam dados fictícios em banco de teste isolado. A suíte também cobre agenda e conflitos: os testes de concorrência exigem PostgreSQL. O arquivo `compose.test.yaml` oferece um ambiente descartável separado da produção; consulte `docs/AGENDA.md`.

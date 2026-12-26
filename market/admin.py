@@ -177,16 +177,20 @@ class OpportunityAdmin(admin.ModelAdmin):
     def scheduled_for(self, obj):
         return obj.schedule_label
 
-    @admin.action(description="Publicar oportunidades selecionadas")
+    @admin.action(description="Publicar oportunidades selecionadas", permissions=["change"])
     def approve(self, request, queryset):
+        if not self.has_change_permission(request):
+            raise PermissionDenied
         for item in queryset:
             item.status = Opportunity.Status.APPROVED
             item.published_at = timezone.now()
             item.save(update_fields=["status", "published_at"])
             ModerationLog.objects.create(admin=request.user, resource_type="opportunity", resource_id=item.pk, action="approve")
 
-    @admin.action(description="Encerrar oportunidades selecionadas")
+    @admin.action(description="Encerrar oportunidades selecionadas", permissions=["change"])
     def close(self, request, queryset):
+        if not self.has_change_permission(request):
+            raise PermissionDenied
         for item in queryset:
             item.status = Opportunity.Status.CLOSED
             item.closed_at = timezone.now()

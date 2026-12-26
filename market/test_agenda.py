@@ -11,15 +11,19 @@ from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from messaging.models import Block
+
 from .models import AvailabilitySlot as Slot, Booking, Neighborhood, ProfessionalProfile, Service, User
 from .services import agenda
 
 
 class Fixtures:
     def setUp(self):
-        self.pro = User.objects.create_user(phone="69999991001", full_name="Diarista Teste", role=User.Role.PROFESSIONAL)
-        self.customer = User.objects.create_user(phone="69999991002", full_name="Cliente Privado", role=User.Role.CLIENT)
-        self.other = User.objects.create_user(phone="69999991003", full_name="Outro Cliente", role=User.Role.CLIENT)
+        now = timezone.now()
+        verified = {"contact_verified_at": now, "pilot_verified_at": now}
+        self.pro = User.objects.create_user(phone="69999991001", full_name="Diarista Teste", role=User.Role.PROFESSIONAL, **verified)
+        self.customer = User.objects.create_user(phone="69999991002", full_name="Cliente Privado", role=User.Role.CLIENT, **verified)
+        self.other = User.objects.create_user(phone="69999991003", full_name="Outro Cliente", role=User.Role.CLIENT, **verified)
         self.profile = ProfessionalProfile.objects.create(user=self.pro, display_name="Diarista Teste", status="approved", publish_phone=True, agenda_public=True)
         self.service = Service.objects.create(name="Limpeza teste")
         self.area = Neighborhood.objects.create(name="Bairro teste")
@@ -78,6 +82,12 @@ class AgendaTests(Fixtures, TestCase):
         whatsapp_url = reverse("professional_contact", args=args)
         booking_url = reverse("booking_request", args=args)
 
+        for url in (profile_url, calendar_url):
+            page = self.client.get(url)
+            self.assertContains(page, chat_url)
+            self.assertContains(page, whatsapp_url)
+        self.assertContains(self.client.get(calendar_url), booking_url)
+
         self.client.force_login(self.pro)
         for url in (profile_url, calendar_url):
             page = self.client.get(url)
@@ -97,6 +107,40 @@ class AgendaTests(Fixtures, TestCase):
         self.assertContains(self.client.get(calendar_url), booking_url)
         self.assertEqual(self.client.get(chat_url).status_code, 200)
         self.assertTrue(self.client.get(whatsapp_url).url.startswith("https://wa.me/"))
+
+    @override_settings(TINIR_CHAT_ENABLED=True)
+    def test_public_profile_and_calendar_are_read_only_for_incompatible_accounts(self):
+        visitor = User.objects.create_user(phone="69999991004", full_name="Outra diarista", role=User.Role.PROFESSIONAL)
+        admin = User.objects.create_user(phone="69999991005", full_name="Admin", role=User.Role.ADMIN, is_staff=True)
+        Block.objects.create(blocker=self.pro, blocked=self.other)
+        args = [self.profile.pk]
+        calendar_url = reverse("public_calendar", args=args)
+        for user in (visitor, admin, self.other):
+            with self.subTest(role=user.role):
+                self.client.force_login(user)
+                profile = self.client.get(reverse("profile_detail", args=args))
+                calendar = self.client.get(calendar_url)
+                self.assertContains(profile, calendar_url)
+                self.assertContains(calendar, "Disponível")
+                self.assertNotContains(calendar, "Gerenciar minha agenda")
+                self.assertNotContains(calendar, reverse("booking_request", args=args))
+                self.assertNotContains(profile, "Vamos conversar?")
+                for page in (profile, calendar):
+                    self.assertNotContains(page, reverse("chat_start", args=["profissional", self.profile.pk]))
+                    self.assertNotContains(page, reverse("professional_contact", args=args))
+
+    @override_settings(TINIR_CHAT_ENABLED=False)
+    def test_booking_remains_available_without_public_contact_channels(self):
+        self.profile.publish_phone = False
+        self.profile.save(update_fields=["publish_phone"])
+        self.client.force_login(self.customer)
+        args = [self.profile.pk]
+        profile = self.client.get(reverse("profile_detail", args=args))
+        calendar = self.client.get(reverse("public_calendar", args=args))
+        self.assertNotContains(profile, "Vamos conversar?")
+        self.assertNotContains(calendar, "Para hoje, confirme diretamente")
+        self.assertNotContains(calendar, "Você também pode conversar diretamente")
+        self.assertContains(calendar, reverse("booking_request", args=args))
 
     def test_request_does_not_hold_and_confirmation_is_atomic(self):
         item = self.request("both")

@@ -32,6 +32,7 @@ def state(c, user):
     own_snapshot = c.client_shared_number if user.pk == c.client_id else c.professional_shared_number
     phone = other.phone if getattr(c, c.share_field(other)) and peer_snapshot == other.phone and not blocked and other.pilot_ready else ""
     return {"status": c.status, "label": c.get_status_display(), "can_send": can_send,
+            "can_share": can_send and c.status == Conversation.Status.OPEN,
             "blocked": blocked, "own_block": Block.objects.filter(blocker=user, blocked=other).exists(),
             "ready": ready, "peer_ready": other.pilot_ready, "enabled": services.enabled(), "own_share": getattr(c, c.share_field(user)) and own_snapshot == user.phone,
             "peer_phone": phone, "peer_whatsapp": "https://wa.me/" + phone.lstrip("+") if phone else "",

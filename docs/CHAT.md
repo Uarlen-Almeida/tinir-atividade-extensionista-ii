@@ -18,7 +18,7 @@ A migração preserva a exposição anterior: perfis que não autorizavam contat
 - Escreva a primeira mensagem. A outra pessoa precisa aceitar o pedido para vocês continuarem. É possível recusar; quem recebeu o convite pode aceitá-lo depois.
 - Suas mensagens aparecem à direita, em vermelho; mensagens recebidas ficam à esquerda, em branco. Acontecimentos da agenda ficam no centro.
 - Use **Enviar**; Enter permite uma nova linha. O texto tem limite de 2.000 caracteres. Mensagens antigas são carregadas em lotes de 50.
-- **Opções → Compartilhar meu número nesta conversa** é opcional. É possível parar de mostrar depois; isso não apaga um número já copiado ou enviado no texto.
+- **Opções → Compartilhar meu número nesta conversa** é opcional e fica disponível após o aceite. É possível parar de mostrar depois; isso não apaga um número já copiado ou enviado no texto.
 - A permissão vale para esta conversa. Perfil, oportunidades e consentimento no agendamento são independentes. No agendamento, o cliente também pode retirar a permissão de contato.
 - **Opções → Bloquear esta pessoa → Confirmar bloqueio** impede novas mensagens e novos pedidos entre as duas contas. O histórico continua disponível. Reservas existentes não são canceladas.
 - Ao lado de mensagens recebidas, **Denunciar** permite encaminhar uma mensagem específica à organização. A análise não é imediata nem substitui atendimento de emergência.
@@ -34,7 +34,7 @@ No `/admin/`, em **Usuários → Validar participante**:
 2. Seleciona o procedimento, registra uma justificativa curta e marca a confirmação.
 3. Salva. O sistema registra responsável e horário. Não armazene cópias de documentos, senhas ou dados sensíveis na justificativa.
 
-É necessária a permissão `market.validate_participant` e acesso administrativo. Não é permitida autovalidação. Alterar nome, telefone ou tipo de conta suspende a validação; é preciso confirmar novamente. Um número alterado não herda a autorização de compartilhamento do chat.
+É necessária a permissão `market.validate_participant` e acesso administrativo. Não é permitida autovalidação. Alterar nome, telefone ou tipo de conta suspende a validação; é preciso confirmar novamente. Trocar o telefone pelo cadastro também retira as autorizações de contato no perfil, nas oportunidades, nas reservas e nas conversas daquela pessoa. A revalidação não reativa essas autorizações.
 
 O selo significa **participação no piloto confirmada manualmente**. Não comprova identidade civil, antecedentes ou segurança de uma pessoa. Contas novas não liberadas ainda podem se cadastrar e preparar seu perfil. Com o chat habilitado, novos pedidos pela agenda exigem a validação indicada no fluxo. Publicar oportunidades exige validação do cliente independentemente de o chat estar habilitado.
 

@@ -3,6 +3,7 @@ from importlib import import_module
 from types import SimpleNamespace
 
 from django.apps import apps
+from django.contrib.auth.models import Permission
 from django.db import connection
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -11,7 +12,7 @@ from django.utils import timezone
 from messaging.models import Block
 from messaging.services import verify_participant
 
-from .models import Neighborhood, Opportunity, ProfessionalProfile, Service, User
+from .models import ModerationLog, Neighborhood, Opportunity, ProfessionalProfile, Service, User
 
 
 class OpportunityListTests(TestCase):
@@ -34,6 +35,29 @@ class OpportunityListTests(TestCase):
             "service_date": timezone.localdate(), "service_period": Opportunity.ServicePeriod.MORNING,
             "description": "Descrição reservada", "status": Opportunity.Status.APPROVED, **overrides,
         })
+
+    def test_moderation_requires_change_permission_even_for_direct_posts(self):
+        staff = User.objects.create_user("69999997108", role=User.Role.ADMIN, full_name="Equipe", is_staff=True)
+        perms = Permission.objects.filter(content_type__app_label="market")
+        staff.user_permissions.add(perms.get(codename="view_opportunity"))
+        self.client.force_login(staff)
+        url = reverse("admin:market_opportunity_changelist")
+        item = self.create_opportunity(status=Opportunity.Status.PENDING)
+        logs = ModerationLog.objects.filter(resource_type="opportunity", resource_id=item.pk)
+        page = self.client.get(url)
+        for action in ("approve", "close"):
+            self.assertNotContains(page, f'value="{action}"')
+            self.client.post(url, {"action": action, "index": 0, "_selected_action": item.pk})
+            item.refresh_from_db()
+            self.assertEqual(item.status, Opportunity.Status.PENDING)
+        self.assertFalse(logs.exists())
+
+        staff.user_permissions.add(perms.get(codename="change_opportunity"))
+        for action, status in (("approve", Opportunity.Status.APPROVED), ("close", Opportunity.Status.CLOSED)):
+            self.client.post(url, {"action": action, "index": 0, "_selected_action": item.pk})
+            item.refresh_from_db()
+            self.assertEqual(item.status, status)
+            self.assertTrue(logs.filter(admin=staff, action=action).exists())
 
     def test_menu_and_access_use_existing_profile_rules(self):
         self.create_opportunity()

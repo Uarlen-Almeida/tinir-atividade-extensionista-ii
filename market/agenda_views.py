@@ -16,6 +16,7 @@ from .agenda_forms import AvailabilityForm, CopyWeekForm, ManualBookingForm, Pub
 from .forms import AgendaSearchForm
 from .models import AvailabilitySlot as Slot, Booking, ProfessionalProfile, User
 from .services import agenda
+from .views import public_profile_context
 from messaging.services import is_blocked
 
 
@@ -90,7 +91,7 @@ def public_calendar(request, pk):
         else:
             calendar = week_data(profile, week_start(request))
     return render(request, "market/agenda_week.html", {
-        "profile": profile, "is_own_profile": profile.user_id == request.user.pk,
+        **public_profile_context(request.user, profile),
         "availability_filters": filters, "availability_filtered": filtered, **calendar,
     })
 

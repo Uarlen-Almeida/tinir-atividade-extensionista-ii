@@ -93,6 +93,15 @@ class MarketplaceFlowsTests(TestCase):
         self.assertIsNotNone(user.accepted_privacy_at)
         self.assertTrue(UsageEvent.objects.filter(user=user, action="login", occurred_at__isnull=False).exists())
 
+    def test_login_accepts_formatted_phone_from_registration(self):
+        url = reverse("login")
+        phone = "+55 (69) 99999-0002"
+        field = self.client.get(url).context["form"]["username"].field
+        self.assertGreaterEqual(int(field.widget.attrs["maxlength"]), len(phone))
+        response = self.client.post(url, {"username": phone, "password": "TesteSeguro123!"})
+        self.assertRedirects(response, reverse("dashboard"))
+        self.assertEqual(self.client.session["_auth_user_id"], str(self.client_user.pk))
+
     @override_settings(TINIR_REGISTRATION_OPEN=False)
     def test_closed_registration_does_not_collect_or_save_data(self):
         url = reverse("register")

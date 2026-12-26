@@ -1,5 +1,7 @@
 .git
 .venv
+.tinir-local
+ensaio_live.py
 **/__pycache__
 **/*.pyc
 .env

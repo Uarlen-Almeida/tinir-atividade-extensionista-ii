@@ -69,15 +69,27 @@ def profile_list(request):
     })
 
 
+def public_profile_context(user, profile):
+    own_profile = profile.user_id == user.pk
+    # Visitantes podem iniciar o fluxo e entrar como clientes na etapa seguinte.
+    client_actions = not user.is_authenticated or (
+        not own_profile and user.role == User.Role.CLIENT and not is_blocked(user.pk, profile.user_id)
+    )
+    return {
+        "profile": profile,
+        "is_own_profile": own_profile,
+        "show_booking": client_actions and profile.agenda_public,
+        "show_contact": client_actions and (settings.TINIR_CHAT_ENABLED or profile.publish_phone),
+    }
+
+
 def profile_detail(request, pk):
     profile = get_object_or_404(
         ProfessionalProfile.objects.select_related("user").prefetch_related("services", "neighborhoods"),
         pk=pk, status=ProfessionalProfile.Status.APPROVED, publish_profile=True, user__is_active=True,
     )
     record(request, "perfil_visualizado", profile.pk)
-    return render(request, "market/profile_detail.html", {
-        "profile": profile, "is_own_profile": profile.user_id == request.user.pk,
-    })
+    return render(request, "market/profile_detail.html", public_profile_context(request.user, profile))
 
 
 def professional_contact(request, pk):

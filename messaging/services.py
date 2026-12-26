@@ -43,6 +43,11 @@ def visible_to(user):
     ).distinct()
 
 
+def _expired(c):
+    # Decide after locking: a pending report holds the history even past its date.
+    return c.retain_until <= timezone.now() and not c.reports.filter(resolved_at__isnull=True).exists()
+
+
 def participant_name(user):
     if user.role == User.Role.PROFESSIONAL:
         profile = ProfessionalProfile.objects.filter(user=user).first()
@@ -65,6 +70,8 @@ def _lock_existing(actor, conversation_id):
         people = _lock_people(c.client_id, c.professional_id)
         c = Conversation.objects.select_for_update(no_key=True).get(pk=c.pk)
     except Conversation.DoesNotExist:
+        raise Http404
+    if _expired(c):
         raise Http404
     membership(c, people[actor.pk])
     c.client = people[c.client_id]
@@ -123,15 +130,22 @@ def _send(c, actor, body, key):
     return _append(c, actor, body, key=key)
 
 
-def _pair(client, professional, actor):
-    c, _ = Conversation.objects.get_or_create(client=client, professional=professional,
-        defaults={"initiated_by": actor, "retain_until": retention()})
-    c = Conversation.objects.select_for_update(no_key=True).get(pk=c.pk)
-    if c.retain_until <= timezone.now() and not c.reports.filter(resolved_at__isnull=True).exists():
+def _pair(client, professional, actor, *, allow_new=True, initiated_by=None):
+    # Lock on lookup so a simultaneous purge can't remove the row before use.
+    locked = Conversation.objects.select_for_update(no_key=True)
+    c = locked.filter(client=client, professional=professional).first()
+    if c and _expired(c):
+        if not allow_new:
+            return None
         old_id = c.pk
         c.delete()
         Audit.objects.create(actor=actor, action="expired_conversation_removed", conversation_id=old_id)
-        c = Conversation.objects.create(client=client, professional=professional, initiated_by=actor, retain_until=retention())
+        c = None
+    if c is None:
+        if not allow_new:
+            return None
+        c, _ = locked.get_or_create(client=client, professional=professional,
+            defaults={"initiated_by": initiated_by or actor, "retain_until": retention()})
     c.client = client
     c.professional = professional
     return c
@@ -250,13 +264,10 @@ def booking_event(item, actor):
     if not enabled() or not item.client_id or item.manual:
         return
     client, professional = item.client, item.professional.user
-    c = Conversation.objects.filter(client=client, professional=professional).first()
-    if not c and (not client.pilot_ready or not professional.pilot_ready or is_blocked(client.pk, professional.pk)):
+    allow_new = client.pilot_ready and professional.pilot_ready and not is_blocked(client.pk, professional.pk)
+    c = _pair(client, professional, actor, allow_new=allow_new, initiated_by=client)
+    if c is None:
         return
-    if not c:
-        c, _ = Conversation.objects.get_or_create(client=client, professional=professional,
-            defaults={"initiated_by": client, "retain_until": retention()})
-    c = Conversation.objects.select_for_update(no_key=True).get(pk=c.pk)
     event_key = f"booking:{item.pk}:{item.status}"
     if not Message.objects.filter(event_key=event_key).exists():
         text = f"Agendamento #{item.pk} · {item.date:%d/%m/%Y} · {item.get_period_display()}: {item.get_status_display()}."

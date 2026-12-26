@@ -16,6 +16,7 @@
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  {% if ensaio_local %}<div class="notice" role="status"><strong>Ensaio local</strong> · Dados fictícios. Nenhuma reserva real.</div>{% endif %}
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="{% url 'home' %}" aria-label="Tinir, página inicial">

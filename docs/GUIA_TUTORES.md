@@ -19,6 +19,8 @@ A visita termina aqui. Não é preciso solicitar serviços, enviar mensagens, di
 
 ## Avaliação completa em ambiente local
 
+**Atalho para demonstrar os dois lados:** o [ensaio da live](../README.md#ensaio-da-live) prepara um banco temporário, duas contas fictícias validadas, chat e horários de exemplo. Confira a faixa **Ensaio local** e use uma janela normal e outra privativa. Para avaliar também o cadastro e a administração, siga a instalação manual abaixo.
+
 Para reproduzir os cenários abaixo, siga o [README](../README.md#executar-localmente) numa instalação isolada. O catálogo inicial inclui bairros e serviços, sem usuários. Antes de iniciar o servidor, defina `TINIR_CHAT_ENABLED=1` no ambiente de teste se quiser avaliar as conversas. Use dados de ensaio, sem acionar o WhatsApp.
 
 1. **Contas.** Crie duas contas pela página de cadastro: **Cliente** e **Diarista**. Use sessões separadas e telefones de teste distintos do administrador local. Mantenha a administração em um terceiro perfil do navegador. Duas abas na mesma sessão compartilham o login.

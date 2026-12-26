@@ -19,7 +19,7 @@
   function applyState(s) {
     state = s;
     $('send-button').disabled = !s.can_send || sending;
-    $('share-form').hidden = s.own_share || !s.can_send;
+    $('share-form').hidden = s.own_share || !s.can_share;
     $('unshare-form').hidden = !s.own_share;
     $('unblock-form').hidden = !s.own_block;
     $('block-choice').hidden = s.own_block;

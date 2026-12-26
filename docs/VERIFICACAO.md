@@ -1,5 +1,23 @@
 # Verificação do Tinir para a apresentação
 
+## Ensaio de 26/12/2026
+
+**Para demonstrar uma reserva, use o [ensaio local](../README.md#ensaio-da-live).** Ele cria contas e horários fictícios. Confira a faixa **Ensaio local** nas duas janelas antes de enviar uma mensagem ou solicitação.
+
+Na consulta pública, [Faxina residencial no Setor 09](https://tinir.com.br/diaristas/?service=1&neighborhood=3) encontrou o perfil Profissional Teste. A [agenda](https://tinir.com.br/diaristas/1/agenda/) indicava revisão em 10/12 e nenhum horário livre nos filtros de manhã, tarde ou dia inteiro na janela de 30 dias. Confira novamente no dia. Se não houver resultados, peça aos participantes que expliquem o que entenderam e usem **Limpar filtros**.
+
+| Verificação local | Resultado |
+| --- | --- |
+| PostgreSQL 16.16 | 99 de 99 testes passaram com `TINIR_CHAT_ENABLED=0` e novamente com `1`, incluindo oito testes de concorrência. A instalação limpa e duas execuções de `seed_catalog` resultaram em quatro serviços, sete bairros e zero usuários. |
+| SQLite | 91 testes passaram e oito exclusivos de PostgreSQL foram ignorados em cada configuração do chat. |
+| Chromium | Visitante (360 × 800), cliente (1366 × 768) e diarista (390 × 844) em sessões separadas. Busca, filtros, login com máscara, oportunidade, convite, aceite, resposta, reserva, confirmação e cancelamento funcionaram. As 38 verificações não apontaram erro de página, resposta HTTP de erro ou rolagem horizontal. O ensaio descartou o banco temporário ao encerrar. |
+| Agenda | Uma manhã livre não apareceu como dia inteiro. A oportunidade não bloqueou agenda. O pedido pendente manteve a vaga na busca, a confirmação ocupou os dois períodos e o cancelamento os deixou bloqueados para revisão. |
+| Regressões | Perfil e agenda ocultam ações incompatíveis com a conta. A troca de telefone retira as autorizações anteriores. O compartilhamento no chat exige aceite. Uma nova reserva não recupera mensagens vencidas sem denúncia pendente. Publicar e encerrar oportunidades pela administração exige permissão de alteração. |
+| Instalação | Sem conflitos de dependências ou migrações pendentes. Coleta de 141 arquivos estáticos. Com HTTPS simulado, cinco páginas e o JavaScript versionado do chat responderam HTTP 200. |
+| Apresentação | Seis slides HTML, navegação por teclado e 48 combinações de tela e slide em oito resoluções, de 320 × 680 a 1366 × 768. |
+
+**Limites.** As 14 consultas ao domínio foram de leitura, sem login. A revisão não alterou a VPS nem validou a infraestrutura ou a gravação do Meet. O teste local de implantação com o valor de exemplo `DJANGO_HSTS_SECONDS=0` apontou W004. As mudanças de consentimento valem para novas alterações de cadastro; não houve revisão de dados preexistentes. Os testes com contas fictícias não comprovam aplicação na comunidade.
+
 ## Revisão de 12/12/2026
 
 Código avaliado: [`422cd0b`](https://github.com/Uarlen-Almeida/tinir-atividade-extensionista-ii/commit/422cd0b0a533c43a0a8aacc347f40b66bf64ffc9). A revisão seguinte dos materiais de apresentação não altera as regras da aplicação.
